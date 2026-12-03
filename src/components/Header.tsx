@@ -11,8 +11,8 @@ const navItems = [
   { label: "Home", href: "/" },
   { label: "About", href: "/about" },
   { label: "Books", href: "/books" },
-  { label: "Coming Soon", href: "/coming-soon" },
   { label: "Destiny Universe", href: "/destiny-universe" },
+  { label: "Currently Writing", href: "/coming-soon" },
   { label: "Contact", href: "/contact" },
 ];
 
@@ -21,24 +21,21 @@ export function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[var(--border-color)] bg-[var(--bg-main)]/92 backdrop-blur-md">
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4 lg:px-8">
-        {/* Brand Monogram & Wordmark */}
-        <Link
-          href="/"
-          className="group flex items-center gap-3 text-[var(--text-primary)] focus:outline-none"
-        >
-          <span className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--highlight)] bg-[var(--bg-card)] font-[family-name:var(--font-display)] text-sm font-semibold tracking-wider text-[var(--accent-primary)] transition-colors group-hover:bg-[var(--accent-primary)] group-hover:text-[var(--on-accent)]">
-            {authorProfile.monogram}
-          </span>
-          <span className="font-[family-name:var(--font-display)] text-xl font-semibold uppercase tracking-[0.08em] sm:text-2xl">
+    <header className="sticky top-0 z-40 px-4 pt-3 sm:px-6">
+      <div className="liquid-glass-nav mx-auto flex max-w-6xl items-center justify-between rounded-2xl px-5 py-3 lg:px-7">
+        {/* Literary Brand Wordmark */}
+        <Link href="/" className="group flex flex-col focus:outline-none">
+          <span className="font-[family-name:var(--font-serif)] text-xl font-semibold tracking-tight text-[var(--text-main)] transition-colors group-hover:text-[var(--accent-primary)] sm:text-2xl">
             {authorProfile.name}
+          </span>
+          <span className="text-[9px] font-medium uppercase tracking-[0.22em] text-[var(--accent-brass)]">
+            Author &amp; Writer
           </span>
         </Link>
 
-        {/* Desktop Navigation + Theme Toggle */}
-        <div className="hidden items-center gap-6 lg:flex">
-          <nav className="flex items-center gap-5" aria-label="Primary">
+        {/* Floating Glass Navigation + Theme Toggle */}
+        <div className="hidden items-center gap-3 lg:flex">
+          <nav className="flex items-center gap-1" aria-label="Primary">
             {navItems.map((item) => {
               const isActive =
                 item.href === "/"
@@ -48,10 +45,10 @@ export function Header() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`whitespace-nowrap text-xs font-medium uppercase tracking-[0.14em] transition-colors ${
+                  className={`whitespace-nowrap rounded-full px-3.5 py-1.5 text-[11px] font-medium uppercase tracking-[0.13em] transition-all ${
                     isActive
-                      ? "text-[var(--text-primary)] underline decoration-[var(--accent-primary)] decoration-2 underline-offset-8"
-                      : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                      ? "bg-[#632D3A] text-[#F4EFE6] shadow-sm"
+                      : "text-[var(--text-main)]/80 hover:bg-white/20 hover:text-[var(--accent-primary)]"
                   }`}
                 >
                   {item.label}
@@ -64,14 +61,14 @@ export function Header() {
         </div>
 
         {/* Mobile Controls */}
-        <div className="flex items-center gap-2.5 lg:hidden">
+        <div className="flex items-center gap-2 lg:hidden">
           <ThemeToggle />
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-expanded={mobileOpen}
             aria-label="Toggle navigation menu"
-            className="inline-flex items-center justify-center rounded-md border border-[var(--border-color)] bg-[var(--bg-card)] p-2 text-[var(--text-primary)]"
+            className="btn-pop-glass p-2"
           >
             {mobileOpen ? (
               <X className="h-5 w-5" />
@@ -82,10 +79,10 @@ export function Header() {
         </div>
       </div>
 
-      {/* Mobile Drawer */}
+      {/* Compact Floating Glass Mobile Drawer */}
       {mobileOpen && (
-        <div className="border-t border-[var(--border-color)] bg-[var(--bg-main)] px-6 py-5 lg:hidden">
-          <nav className="flex flex-col gap-4" aria-label="Mobile navigation">
+        <div className="liquid-glass-panel mx-auto mt-2 max-w-6xl rounded-2xl px-5 py-5 lg:hidden">
+          <nav className="flex flex-col gap-2" aria-label="Mobile navigation">
             {navItems.map((item) => {
               const isActive =
                 item.href === "/"
@@ -96,10 +93,10 @@ export function Header() {
                   key={item.href}
                   href={item.href}
                   onClick={() => setMobileOpen(false)}
-                  className={`text-sm font-medium uppercase tracking-[0.14em] ${
+                  className={`rounded-full px-4 py-2 text-xs font-medium uppercase tracking-[0.14em] ${
                     isActive
-                      ? "text-[var(--text-primary)] underline decoration-[var(--accent-primary)] underline-offset-4"
-                      : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                      ? "bg-[#632D3A] text-[#F4EFE6]"
+                      : "text-[var(--text-main)] hover:bg-white/15"
                   }`}
                 >
                   {item.label}

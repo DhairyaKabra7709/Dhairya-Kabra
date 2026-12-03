@@ -169,7 +169,7 @@ export const books: Book[] = [
     series: "Destiny Universe",
     status: "Published",
     statusBadge: "Published · Featured Book",
-    releaseYear: "To be confirmed",
+    releaseYear: "2026",
     featured: true,
     coverImage: "/images/cover-my-idiot.jpg",
     coverTheme: {
@@ -189,8 +189,8 @@ export const books: Book[] = [
       { label: "Paperback ISBN (Amazon)", value: "9789379032528" },
       { label: "Flipkart Identifier", value: "9789379032522" },
     ],
-    publisher: "To be confirmed",
-    pageCount: "To be confirmed",
+    publisher: "Writer's Pocket",
+    pageCount: "175 pages (eBook)",
     awardsAndReviews: "To be added",
     purchaseLinks: [
       {
@@ -227,9 +227,9 @@ export const books: Book[] = [
     genre: "Friendship & Contemporary Fiction",
     format: "Ebook and Paperback listings",
     series: "Destiny Universe",
-    status: "Retail listings supplied",
-    statusBadge: "Retail listings supplied · Book 03",
-    releaseYear: "To be confirmed",
+    status: "Published",
+    statusBadge: "Published · Book 03",
+    releaseYear: "2026",
     coverImage: "/images/cover-destiny.jpg",
     coverTheme: {
       bg: "#23262D",
@@ -246,8 +246,8 @@ export const books: Book[] = [
       { label: "Paperback ISBN (Amazon)", value: "9789379033966" },
       { label: "Flipkart Identifier", value: "9789379033963" },
     ],
-    publisher: "To be confirmed",
-    pageCount: "To be confirmed",
+    publisher: "Writer's Pocket",
+    pageCount: "193 pages (eBook)",
     awardsAndReviews: "To be added",
     purchaseLinks: [
       {
@@ -402,7 +402,7 @@ export const destinyUniverse: DestinyUniverseInfo = {
     {
       number: "03",
       title: "Destiny: The True Friendship",
-      status: "Retail listings supplied",
+      status: "Published",
       description:
         "The third title in the universe, where friendship is a central part of its title and identity.",
       href: "/books/destiny",

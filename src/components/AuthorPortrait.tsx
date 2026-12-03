@@ -17,7 +17,7 @@ export function AuthorPortrait({ className = "" }: { className?: string }) {
 
   return (
     <div
-      className={`relative aspect-square overflow-hidden rounded-xl border border-[var(--border-color)] bg-[#1B1E1A] ${className}`}
+      className={`relative aspect-square overflow-hidden border border-[#D9D0C3] bg-[#29231F] ${className}`}
     >
       {showRealPhoto ? (
         <img
@@ -28,25 +28,12 @@ export function AuthorPortrait({ className = "" }: { className?: string }) {
           className="h-full w-full object-cover"
         />
       ) : (
-        <div className="flex h-full flex-col items-center justify-between bg-[var(--bg-secondary)] p-8 text-center text-[var(--text-primary)]">
-          <span className="text-[10px] font-semibold uppercase tracking-[0.26em] text-[var(--text-secondary)]">
-            Author Portrait
+        <div className="flex h-full flex-col items-center justify-center bg-[#EBE3D5] p-8 text-center text-[#29231F]">
+          <span className="font-[family-name:var(--font-serif)] text-4xl font-medium">
+            {authorProfile.monogram}
           </span>
-
-          <div className="flex flex-col items-center">
-            <div className="flex h-24 w-24 items-center justify-center rounded-full border border-[var(--highlight)] bg-[var(--bg-card)] font-[family-name:var(--font-display)] text-4xl font-semibold tracking-wider text-[var(--accent-primary)]">
-              {authorProfile.monogram}
-            </div>
-            <p className="mt-5 font-[family-name:var(--font-display)] text-2xl font-semibold tracking-wide">
-              {authorProfile.name}
-            </p>
-            <p className="mt-1 text-xs uppercase tracking-[0.16em] text-[var(--text-secondary)]">
-              {authorProfile.location}
-            </p>
-          </div>
-
-          <p className="max-w-[24ch] text-[11px] leading-relaxed text-[var(--text-secondary)]">
-            Original author photograph
+          <p className="mt-2 text-xs uppercase tracking-[0.18em] text-[#5C534C]">
+            {authorProfile.name}
           </p>
         </div>
       )}

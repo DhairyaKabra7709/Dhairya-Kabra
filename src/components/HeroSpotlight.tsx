@@ -1,91 +1,105 @@
 import Link from "next/link";
-import { ArrowRight, ExternalLink, Sparkles } from "lucide-react";
+import { ArrowRight, ExternalLink } from "lucide-react";
 import { authorProfile, featuredBook } from "@/data/author";
 import { BookCover } from "./BookCover";
 
 export function HeroSpotlight() {
   return (
-    <section className="relative overflow-hidden border-b border-[var(--border-color)] bg-[var(--bg-main)] text-[var(--text-primary)]">
-      {/* Subtle Muted Gold & Sage Atmospheric Glows */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-24 right-0 h-[420px] w-[420px] rounded-full opacity-15 blur-3xl"
-        style={{ backgroundColor: "var(--highlight)" }}
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -bottom-24 -left-16 h-[340px] w-[340px] rounded-full opacity-10 blur-3xl"
-        style={{ backgroundColor: "var(--accent-secondary)" }}
-      />
+    <section className="relative -mt-[76px] overflow-hidden border-b border-[var(--border-line)] bg-[var(--surface-base)] pt-[76px] text-[var(--text-main)]">
+      {/* Image 1: Homepage — The Writer's World */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0">
+        <img
+          src="/images/backgrounds/01-writers-world.jpg"
+          alt=""
+          loading="eager"
+          className="h-full w-full object-cover object-right"
+        />
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              "linear-gradient(90deg, var(--scrim-photo-strong) 0%, var(--scrim-photo) 52%, transparent 100%)",
+          }}
+        />
+        <div
+          className="absolute inset-x-0 bottom-0 h-14"
+          style={{
+            background:
+              "linear-gradient(to top, var(--surface-card), transparent)",
+          }}
+        />
+      </div>
 
-      <div className="relative z-10 mx-auto max-w-6xl px-6 py-16 sm:py-22 lg:px-8 lg:py-24">
-        <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-14">
-          {/* Left: Author Identity & Tagline */}
-          <div className="animate-fade-up lg:col-span-6">
-            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[var(--highlight)]">
-              {authorProfile.heroRoleLine}
-            </p>
-
-            <h1 className="mt-4 font-[family-name:var(--font-display)] text-5xl font-semibold uppercase leading-[0.98] tracking-[0.04em] text-[var(--text-primary)] sm:text-6xl lg:text-[4.4rem]">
-              {authorProfile.name}
-            </h1>
-
-            <blockquote className="mt-6 border-l-2 border-[var(--accent-primary)] pl-5">
-              <p className="font-[family-name:var(--font-serif)] text-xl italic leading-relaxed text-[var(--text-primary)] sm:text-2xl">
-                &ldquo;{authorProfile.tagline}&rdquo;
+      <div className="relative z-10 mx-auto max-w-6xl px-6 py-16 sm:py-22 lg:px-8 lg:py-26">
+        <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-10">
+          {/* Left 7 Columns: Liquid Glass Editorial Intro Panel */}
+          <div className="lg:col-span-7">
+            <div className="liquid-glass-panel rounded-2xl p-8 sm:p-11">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[var(--accent-brass)]">
+                {authorProfile.name} · {authorProfile.location}
               </p>
-            </blockquote>
 
-            <p className="mt-6 max-w-lg text-base leading-relaxed text-[var(--text-secondary)]">
-              {authorProfile.heroIntro}
-            </p>
-            <p className="mt-3 max-w-lg text-sm leading-relaxed text-[var(--text-secondary)]">
-              {authorProfile.shortDescription}
-            </p>
+              <h1 className="mt-5 font-[family-name:var(--font-serif)] text-4xl font-semibold leading-[1.04] tracking-tight text-[var(--text-main)] sm:text-5xl lg:text-[3.85rem]">
+                Every story has{" "}
+                <em className="italic text-[var(--accent-primary)]">a world.</em>{" "}
+                Every world has{" "}
+                <em className="italic text-[var(--accent-primary)]">a story.</em>
+              </h1>
 
-            {/* Primary & Secondary Buttons */}
-            <div className="mt-9 flex flex-wrap items-center gap-4">
-              <Link
-                href="/books"
-                className="inline-flex items-center gap-2 rounded-full bg-[var(--accent-primary)] px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.15em] text-[var(--on-accent)] shadow-sm transition-colors hover:bg-[var(--accent-primary-hover)]"
-              >
-                <span>Explore My Books</span>
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link
-                href="/about"
-                className="inline-flex items-center gap-2 rounded-full border border-[var(--border-color)] bg-[var(--bg-card)] px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.15em] text-[var(--text-primary)] transition-colors hover:border-[var(--accent-secondary)] hover:text-[var(--accent-secondary)]"
-              >
-                <span>About the Author</span>
-              </Link>
+              <p className="mt-6 max-w-xl text-base leading-[1.8] text-[var(--text-main)]/90">
+                {authorProfile.shortDescription} Creator of the eleven-book{" "}
+                <Link
+                  href="/destiny-universe"
+                  className="font-semibold text-[var(--accent-primary)] underline decoration-[var(--accent-brass-line)] underline-offset-4 hover:text-[var(--text-main)]"
+                >
+                  Destiny Universe
+                </Link>{" "}
+                and founder of Ink Paradox.
+              </p>
+
+              <div className="mt-9 flex flex-wrap items-center gap-4">
+                <Link
+                  href="/books"
+                  className="btn-pop-espresso px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.15em]"
+                >
+                  <span>Explore the Works</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+
+                <Link
+                  href="/about"
+                  className="btn-pop-glass px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.15em]"
+                >
+                  <span>About the Author</span>
+                </Link>
+              </div>
             </div>
           </div>
 
-          {/* Right: Primary Featured Book — My Idiot */}
-          <div className="animate-fade-up lg:col-span-6">
-            <div className="editorial-card rounded-2xl p-6 sm:p-8">
-              <div className="flex items-center justify-between gap-3">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-secondary)] px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--on-secondary)]">
-                  <Sparkles className="h-3 w-3" />
-                  {featuredBook.statusBadge}
+          {/* Right 5 Columns: Liquid Glass Featured Book Panel — My Idiot */}
+          <div className="lg:col-span-5">
+            <div className="liquid-glass-panel rounded-2xl p-7 sm:p-8">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-line)] pb-3 text-[10px] uppercase tracking-[0.15em]">
+                <span className="font-semibold text-[var(--accent-primary)]">
+                  Featured Work · {featuredBook.status}
                 </span>
-                <span className="text-xs font-medium uppercase tracking-[0.14em] text-[var(--highlight)]">
+                <span className="font-medium text-[var(--accent-brass)]">
                   {featuredBook.series}
                 </span>
               </div>
 
-              <div className="mt-6 grid items-center gap-6 sm:grid-cols-12">
-                <div className="mx-auto w-44 sm:col-span-5 sm:w-full">
+              <div className="mt-6 flex flex-col items-center gap-6 sm:flex-row sm:items-start">
+                <div className="w-40 shrink-0">
                   <Link href={`/books/${featuredBook.slug}`}>
                     <BookCover book={featuredBook} size="md" />
                   </Link>
                 </div>
 
-                <div className="sm:col-span-7">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--accent-primary)]">
+                <div>
+                  <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-[var(--accent-brass)]">
                     {featuredBook.genre}
                   </p>
-                  <h2 className="mt-1.5 font-[family-name:var(--font-display)] text-4xl font-semibold text-[var(--text-primary)]">
+                  <h2 className="mt-1 font-[family-name:var(--font-serif)] text-3xl font-semibold text-[var(--text-main)]">
                     <Link
                       href={`/books/${featuredBook.slug}`}
                       className="hover:text-[var(--accent-primary)]"
@@ -93,26 +107,23 @@ export function HeroSpotlight() {
                       {featuredBook.title}
                     </Link>
                   </h2>
-                  <p className="mt-3 text-sm leading-relaxed text-[var(--text-secondary)]">
-                    {featuredBook.description[0]}{" "}
-                    {featuredBook.description[1]}
+                  <p className="mt-3 text-sm leading-relaxed text-[var(--text-sub)]">
+                    {featuredBook.description[0]}
                   </p>
 
-                  <div className="mt-5">
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--highlight)]">
-                      Buy {featuredBook.title}
+                  <div className="mt-5 border-t border-[var(--border-line)] pt-4">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--accent-brass)]">
+                      Available At
                     </p>
-                    <div className="mt-2.5 flex flex-wrap gap-2">
+                    <div className="mt-3 flex flex-wrap gap-2">
                       {featuredBook.purchaseLinks.map((link) => (
                         <a
                           key={link.label}
                           href={link.url}
                           target="_blank"
                           rel="noreferrer"
-                          className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[11px] font-semibold tracking-wide transition-colors ${
-                            link.primary
-                              ? "bg-[var(--accent-primary)] text-[var(--on-accent)] hover:bg-[var(--accent-primary-hover)]"
-                              : "border border-[var(--border-color)] bg-[var(--bg-secondary)] text-[var(--text-primary)] hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]"
+                          className={`px-3.5 py-1.5 text-[11px] font-semibold ${
+                            link.primary ? "btn-pop-burgundy" : "btn-pop-glass"
                           }`}
                         >
                           <span>{link.label}</span>

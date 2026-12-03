@@ -29,17 +29,17 @@ export function ContactFormClient() {
 
   if (submitted) {
     return (
-      <div className="editorial-card rounded-2xl p-8 text-center text-[var(--text-primary)]">
-        <CheckCircle2 className="mx-auto h-10 w-10 text-[var(--accent-secondary)]" />
-        <h3 className="mt-3 font-[family-name:var(--font-display)] text-3xl font-semibold">
+      <div className="liquid-glass-panel rounded-2xl p-8 text-center text-[var(--text-main)]">
+        <CheckCircle2 className="mx-auto h-8 w-8 text-[var(--accent-primary)]" />
+        <h3 className="mt-3 font-[family-name:var(--font-serif)] text-3xl font-semibold">
           Email Draft Opened
         </h3>
-        <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
-          Your email app has been prompted to send your message to{" "}
-          <span className="font-semibold text-[var(--text-primary)]">
+        <p className="mt-2 text-sm leading-relaxed text-[var(--text-sub)]">
+          Your mail application has been prompted to send your message to{" "}
+          <span className="font-semibold text-[var(--text-main)]">
             {authorProfile.contact.email}
           </span>
-          . If it didn&apos;t open automatically, write directly to{" "}
+          . If it did not open automatically, write directly to{" "}
           <a
             href={`mailto:${authorProfile.contact.email}`}
             className="font-semibold text-[var(--accent-primary)] underline underline-offset-4"
@@ -51,9 +51,9 @@ export function ContactFormClient() {
         <button
           type="button"
           onClick={() => setSubmitted(false)}
-          className="mt-5 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--accent-primary)] underline underline-offset-4"
+          className="btn-pop-glass mt-6 px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.14em]"
         >
-          Write Another Message
+          Send Another Note
         </button>
       </div>
     );
@@ -63,13 +63,13 @@ export function ContactFormClient() {
     <form
       onSubmit={handleSubmit}
       noValidate
-      className="editorial-card space-y-4 rounded-2xl p-7 text-[var(--text-primary)] sm:p-9"
+      className="liquid-glass-panel space-y-5 rounded-2xl p-7 text-[var(--text-main)] sm:p-10"
     >
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-5 sm:grid-cols-2">
         <div>
           <label
             htmlFor="contact-name"
-            className="block text-xs font-semibold uppercase tracking-[0.12em] text-[var(--text-secondary)]"
+            className="block text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--text-sub)]"
           >
             Your Name
           </label>
@@ -79,13 +79,13 @@ export function ContactFormClient() {
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Full name"
-            className="mt-1.5 w-full rounded-lg border border-[var(--border-color)] bg-[var(--bg-main)] px-4 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]/70 focus:border-[var(--accent-primary)] focus:outline-none"
+            className="mt-2 w-full rounded-xl border border-[var(--border-line)] bg-[var(--surface-inset)] px-4 py-2.5 text-sm text-[var(--text-main)] placeholder:text-[var(--text-sub)]/60 focus:border-[var(--accent-primary)] focus:outline-none"
           />
         </div>
         <div>
           <label
             htmlFor="contact-email"
-            className="block text-xs font-semibold uppercase tracking-[0.12em] text-[var(--text-secondary)]"
+            className="block text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--text-sub)]"
           >
             Email Address
           </label>
@@ -95,7 +95,7 @@ export function ContactFormClient() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="you@example.com"
-            className="mt-1.5 w-full rounded-lg border border-[var(--border-color)] bg-[var(--bg-main)] px-4 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]/70 focus:border-[var(--accent-primary)] focus:outline-none"
+            className="mt-2 w-full rounded-xl border border-[var(--border-line)] bg-[var(--surface-inset)] px-4 py-2.5 text-sm text-[var(--text-main)] placeholder:text-[var(--text-sub)]/60 focus:border-[var(--accent-primary)] focus:outline-none"
           />
         </div>
       </div>
@@ -103,7 +103,7 @@ export function ContactFormClient() {
       <div>
         <label
           htmlFor="contact-purpose"
-          className="block text-xs font-semibold uppercase tracking-[0.12em] text-[var(--text-secondary)]"
+          className="block text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--text-sub)]"
         >
           Enquiry Type
         </label>
@@ -111,7 +111,7 @@ export function ContactFormClient() {
           id="contact-purpose"
           value={purpose}
           onChange={(e) => setPurpose(e.target.value)}
-          className="mt-1.5 w-full rounded-lg border border-[var(--border-color)] bg-[var(--bg-main)] px-4 py-2.5 text-sm text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
+          className="mt-2 w-full rounded-xl border border-[var(--border-line)] bg-[var(--surface-inset)] px-4 py-2.5 text-sm text-[var(--text-main)] focus:border-[var(--accent-primary)] focus:outline-none"
         >
           {authorProfile.contact.purposes.map((item) => (
             <option key={item} value={item}>
@@ -124,7 +124,7 @@ export function ContactFormClient() {
       <div>
         <label
           htmlFor="contact-message"
-          className="block text-xs font-semibold uppercase tracking-[0.12em] text-[var(--text-secondary)]"
+          className="block text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--text-sub)]"
         >
           Message
         </label>
@@ -134,22 +134,22 @@ export function ContactFormClient() {
           value={message}
           onChange={(e) => setMessage(e.target.value)}
           placeholder="Write your message for Dhairya Kabra..."
-          className="mt-1.5 w-full rounded-lg border border-[var(--border-color)] bg-[var(--bg-main)] px-4 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]/70 focus:border-[var(--accent-primary)] focus:outline-none"
+          className="mt-2 w-full rounded-xl border border-[var(--border-line)] bg-[var(--surface-inset)] px-4 py-2.5 text-sm text-[var(--text-main)] placeholder:text-[var(--text-sub)]/60 focus:border-[var(--accent-primary)] focus:outline-none"
         />
       </div>
 
       {error && (
-        <p className="text-sm font-medium text-[var(--accent-primary)]" role="alert">
+        <p className="text-sm font-semibold text-[var(--accent-primary)]" role="alert">
           {error}
         </p>
       )}
 
       <button
         type="submit"
-        className="inline-flex items-center gap-2 rounded-full bg-[var(--accent-primary)] px-6 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-primary-hover)]"
+        className="btn-pop-burgundy px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.16em]"
       >
         <Send className="h-3.5 w-3.5" />
-        <span>Send Email</span>
+        <span>Send Correspondence</span>
       </button>
     </form>
   );

@@ -1,22 +1,67 @@
 import Link from "next/link";
-import { ArrowRight, Feather } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { authorProfile } from "@/data/author";
 import { AuthorPortrait } from "./AuthorPortrait";
+import { ScrollReveal } from "./ScrollReveal";
+
+const creativeJourney = [
+  {
+    label: "Creative Leadership",
+    heading: "Ink Paradox",
+    text: "Founded a school writing club designed to give aspiring young writers a platform to express themselves.",
+  },
+  {
+    label: "Published Novel",
+    heading: "My Idiot",
+    text: "Introduced Dev Singh Rajput and Avantika Sehrawat, forming the starting point of the Destiny Universe.",
+  },
+  {
+    label: "Published Novel",
+    heading: "Destiny: The True Friendship",
+    text: "The third title in the established 11-book Destiny Universe lineup.",
+  },
+  {
+    label: "Currently Writing",
+    heading: "Written By Her",
+    text: "A standalone romantic mystery exploring Kabir and Vrindha Bansal.",
+  },
+];
 
 export function AboutSection() {
   return (
     <section
       id="about"
-      className="bg-[var(--bg-secondary)] py-16 text-[var(--text-primary)] sm:py-24"
+      className="relative overflow-hidden bg-[var(--surface-base)] py-20 text-[var(--text-main)] sm:py-24"
     >
-      <div className="mx-auto max-w-6xl px-6 lg:px-8">
-        <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
-          {/* Portrait Frame */}
+      {/* Image 2: About — The Author's Space */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0">
+        <img
+          src="/images/backgrounds/02-authors-space.jpg"
+          alt=""
+          loading="lazy"
+          className="h-full w-full object-cover object-center"
+        />
+        <div
+          className="absolute inset-0"
+          style={{ backgroundColor: "var(--scrim-photo)" }}
+        />
+        <div
+          className="absolute inset-x-0 bottom-0 h-16"
+          style={{
+            background:
+              "linear-gradient(to top, var(--surface-wash), transparent)",
+          }}
+        />
+      </div>
+
+      <ScrollReveal className="relative z-10 mx-auto max-w-6xl px-6 lg:px-8">
+        <div className="grid items-start gap-10 lg:grid-cols-12 lg:gap-12">
+          {/* Portrait Column */}
           <div className="lg:col-span-5">
-            <div className="editorial-card mx-auto max-w-sm rounded-2xl p-4">
+            <div className="mx-auto max-w-sm border border-[var(--border-line)] bg-[var(--surface-card)] p-4 shadow-lg lg:mx-0">
               <AuthorPortrait />
-              <div className="mt-3 flex items-center justify-between px-1 text-xs text-[var(--text-secondary)]">
-                <span className="font-medium text-[var(--text-primary)]">
+              <div className="mt-3 flex items-center justify-between text-xs text-[var(--text-sub)]">
+                <span className="font-medium text-[var(--text-main)]">
                   {authorProfile.name}
                 </span>
                 <span>{authorProfile.location}</span>
@@ -24,56 +69,72 @@ export function AboutSection() {
             </div>
           </div>
 
-          {/* Author Story & Ink Paradox */}
+          {/* Personal Biography & Writing Journey inside Liquid Glass Panel */}
           <div className="lg:col-span-7">
-            <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-[var(--highlight)]">
-              <Feather className="h-3.5 w-3.5" />
-              <span>About the Author</span>
-            </div>
-
-            <h2 className="mt-3 font-[family-name:var(--font-display)] text-4xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-5xl">
-              {authorProfile.name}
-            </h2>
-
-            <p className="mt-2 text-xs font-semibold uppercase tracking-[0.15em] text-[var(--accent-secondary)]">
-              {authorProfile.identity}
-            </p>
-
-            <div className="mt-6 space-y-4 font-[family-name:var(--font-serif)] text-base leading-[1.8] text-[var(--text-primary)]">
-              <p className="editorial-dropcap">{authorProfile.fullBio[1]}</p>
-              <p className="text-[var(--text-secondary)]">
-                {authorProfile.fullBio[2]}
+            <div className="liquid-glass-panel rounded-2xl p-7 sm:p-10">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[var(--accent-brass)]">
+                IV · About the Author
               </p>
-            </div>
 
-            {/* Ink Paradox Callout */}
-            <div className="editorial-card mt-7 rounded-xl border-l-4 border-l-[var(--accent-secondary)] p-5">
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--highlight)]">
-                Creative Leadership · {authorProfile.writingClub.name}
-              </p>
-              <p className="mt-1.5 text-sm leading-relaxed text-[var(--text-secondary)]">
-                {authorProfile.writingClub.description}
-              </p>
-            </div>
+              <h2 className="mt-2 font-[family-name:var(--font-serif)] text-4xl font-semibold tracking-tight text-[var(--text-main)] sm:text-5xl">
+                {authorProfile.name}
+              </h2>
 
-            <div className="mt-8 flex flex-wrap items-center gap-4">
-              <Link
-                href="/about"
-                className="inline-flex items-center gap-2 rounded-full bg-[var(--accent-primary)] px-6 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-primary-hover)]"
-              >
-                <span>Read Full Biography</span>
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link
-                href="/contact"
-                className="text-sm font-medium text-[var(--accent-primary)] underline decoration-[var(--highlight)] underline-offset-4 hover:text-[var(--text-primary)]"
-              >
-                Contact Dhairya &rarr;
-              </Link>
+              <p className="mt-1.5 text-xs font-medium uppercase tracking-[0.16em] text-[var(--accent-primary)]">
+                {authorProfile.identity} · Pen Name: {authorProfile.penName}
+              </p>
+
+              <div className="mt-6 space-y-4 text-sm leading-[1.85] text-[var(--text-main)]/90 sm:text-base">
+                <p className="editorial-dropcap text-[var(--text-main)]">
+                  {authorProfile.fullBio[1]}
+                </p>
+                <p>{authorProfile.fullBio[3]}</p>
+              </div>
+
+              {/* Writing Journey Highlights */}
+              <div className="mt-8 border-t border-[var(--border-line)] pt-6">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--accent-brass)]">
+                  Writing Journey
+                </p>
+                <div className="mt-4 grid gap-5 sm:grid-cols-2">
+                  {creativeJourney.map((step) => (
+                    <div
+                      key={step.heading}
+                      className="border-l-2 border-[var(--accent-primary)]/50 bg-[var(--surface-inset)] py-2.5 pl-4 pr-3"
+                    >
+                      <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--accent-primary)]">
+                        {step.label}
+                      </p>
+                      <h3 className="mt-1 font-[family-name:var(--font-serif)] text-xl font-semibold text-[var(--text-main)]">
+                        {step.heading}
+                      </h3>
+                      <p className="mt-1 text-xs leading-relaxed text-[var(--text-sub)]">
+                        {step.text}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="mt-8 flex flex-wrap items-center gap-4">
+                <Link
+                  href="/about"
+                  className="btn-pop-espresso px-6 py-3 text-xs font-semibold uppercase tracking-[0.15em]"
+                >
+                  <span>Full Biography</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+                <Link
+                  href="/contact"
+                  className="btn-pop-glass px-6 py-3 text-xs font-semibold uppercase tracking-[0.15em]"
+                >
+                  <span>Correspondence</span>
+                </Link>
+              </div>
             </div>
           </div>
         </div>
-      </div>
+      </ScrollReveal>
     </section>
   );
 }

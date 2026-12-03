@@ -19,7 +19,7 @@ export function ThemeToggle() {
     try {
       localStorage.setItem("dk-theme", nextDark ? "dark" : "light");
     } catch {
-      // Ignore storage failures in restricted contexts
+      // Ignore storage restrictions
     }
   };
 
@@ -29,16 +29,16 @@ export function ThemeToggle() {
       onClick={toggleTheme}
       aria-label={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
       title={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
-      className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-color)] bg-[var(--bg-card)] px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-primary)] transition-colors hover:border-[var(--highlight)]"
+      className="btn-pop-glass px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.12em]"
     >
       {mounted && isDark ? (
         <>
-          <Sun className="h-3.5 w-3.5 text-[var(--highlight)]" />
+          <Sun className="h-3.5 w-3.5 text-[#CDB287]" />
           <span>Light</span>
         </>
       ) : (
         <>
-          <Moon className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
+          <Moon className="h-3.5 w-3.5 text-[#632D3A]" />
           <span>Dark</span>
         </>
       )}

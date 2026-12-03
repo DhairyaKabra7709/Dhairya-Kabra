@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ExternalLink, Clock, Info } from "lucide-react";
+import { ArrowLeft, ExternalLink } from "lucide-react";
 import { authorProfile, books } from "@/data/author";
 import { BookCover } from "@/components/BookCover";
 
@@ -36,68 +36,68 @@ export default async function BookDetailPage({
   const isComingSoon = book.status === "Coming Soon / Work in Progress";
 
   return (
-    <article className="bg-[var(--bg-main)] py-12 text-[var(--text-primary)] sm:py-16">
+    <article className="bg-[var(--surface-base)] py-14 text-[var(--text-main)] sm:py-20">
       <div className="mx-auto max-w-6xl px-6 lg:px-8">
         <Link
           href="/books"
-          className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.15em] text-[var(--text-secondary)] hover:text-[var(--accent-primary)]"
+          className="btn-pop-glass px-4 py-2 text-xs font-semibold uppercase tracking-[0.14em]"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
-          <span>Back to All Books</span>
+          <span>Return to Works</span>
         </Link>
 
-        <div className="mt-8 grid gap-12 lg:grid-cols-12 lg:gap-16">
-          {/* Cover & Verified Identifiers */}
+        <div className="mt-10 grid gap-12 lg:grid-cols-12 lg:gap-16">
+          {/* Cover & Verified Edition Specifications */}
           <div className="lg:col-span-4">
-            <div className="mx-auto max-w-[300px] lg:mx-0">
+            <div className="mx-auto max-w-[290px] lg:mx-0">
               <BookCover book={book} size="lg" />
 
-              <dl className="editorial-card mt-6 space-y-2.5 rounded-xl p-5 text-xs">
+              <dl className="mt-8 space-y-3 border border-[var(--border-line)] bg-[var(--surface-card)] p-6 text-xs">
                 <div className="flex justify-between gap-4">
-                  <dt className="uppercase tracking-[0.12em] text-[var(--text-secondary)]">
+                  <dt className="uppercase tracking-[0.14em] text-[var(--accent-brass)]">
                     Status
                   </dt>
-                  <dd className="text-right font-semibold text-[var(--text-primary)]">
+                  <dd className="text-right font-semibold text-[var(--text-main)]">
                     {book.status}
                   </dd>
                 </div>
                 <div className="flex justify-between gap-4">
-                  <dt className="uppercase tracking-[0.12em] text-[var(--text-secondary)]">
+                  <dt className="uppercase tracking-[0.14em] text-[var(--accent-brass)]">
                     Format
                   </dt>
-                  <dd className="text-right font-medium text-[var(--text-primary)]">
+                  <dd className="text-right text-[var(--text-main)]">
                     {book.format}
                   </dd>
                 </div>
                 <div className="flex justify-between gap-4">
-                  <dt className="uppercase tracking-[0.12em] text-[var(--text-secondary)]">
+                  <dt className="uppercase tracking-[0.14em] text-[var(--accent-brass)]">
                     Series
                   </dt>
-                  <dd className="text-right font-medium text-[var(--text-primary)]">
+                  <dd className="text-right text-[var(--text-main)]">
                     {book.series}
                   </dd>
                 </div>
                 <div className="flex justify-between gap-4">
-                  <dt className="uppercase tracking-[0.12em] text-[var(--text-secondary)]">
+                  <dt className="uppercase tracking-[0.14em] text-[var(--accent-brass)]">
                     Release Year
                   </dt>
-                  <dd className="text-right font-medium text-[var(--text-primary)]">
+                  <dd className="text-right text-[var(--text-main)]">
                     {book.releaseYear}
                   </dd>
                 </div>
                 <div className="flex justify-between gap-4">
-                  <dt className="uppercase tracking-[0.12em] text-[var(--text-secondary)]">
+                  <dt className="uppercase tracking-[0.14em] text-[var(--accent-brass)]">
                     Publisher
                   </dt>
-                  <dd className="text-right font-medium text-[var(--text-primary)]">
+                  <dd className="text-right text-[var(--text-main)]">
                     {book.publisher}
                   </dd>
                 </div>
                 <div className="flex justify-between gap-4">
-                  <dt className="uppercase tracking-[0.12em] text-[var(--text-secondary)]">
+                  <dt className="uppercase tracking-[0.14em] text-[var(--accent-brass)]">
                     Page Count
                   </dt>
-                  <dd className="text-right font-medium text-[var(--text-primary)]">
+                  <dd className="text-right text-[var(--text-main)]">
                     {book.pageCount}
                   </dd>
                 </div>
@@ -105,12 +105,12 @@ export default async function BookDetailPage({
                 {book.identifiers.map((id) => (
                   <div
                     key={id.label}
-                    className="flex justify-between gap-4 border-t border-[var(--border-color)] pt-2"
+                    className="flex justify-between gap-4 border-t border-[var(--border-line)] pt-2.5"
                   >
-                    <dt className="uppercase tracking-[0.1em] text-[var(--text-secondary)]">
+                    <dt className="uppercase tracking-[0.12em] text-[var(--accent-brass)]">
                       {id.label}
                     </dt>
-                    <dd className="text-right font-mono text-[var(--text-primary)]">
+                    <dd className="text-right font-mono text-[var(--text-main)]">
                       {id.value}
                     </dd>
                   </div>
@@ -119,70 +119,63 @@ export default async function BookDetailPage({
             </div>
           </div>
 
-          {/* Synopsis & Retailers */}
+          {/* Synopsis & Editions */}
           <div className="lg:col-span-8">
-            <div className="flex flex-wrap items-center gap-3">
-              <span
-                className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.15em] ${
-                  isComingSoon
-                    ? "bg-[var(--accent-primary)] text-[var(--on-accent)]"
-                    : book.status === "Published"
-                      ? "bg-[var(--accent-secondary)] text-[var(--on-secondary)]"
-                      : "border border-[var(--highlight)] text-[var(--highlight)]"
-                }`}
-              >
-                {isComingSoon && <Clock className="h-3.5 w-3.5" />}
+            <div className="flex flex-wrap items-center gap-3 text-[11px] uppercase tracking-[0.18em]">
+              <span className="rounded-full bg-[#632D3A] px-3 py-1 font-semibold text-[#F4EFE6]">
                 {book.statusBadge}
               </span>
-              <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--accent-primary)]">
+              <span className="text-[var(--accent-brass)]">·</span>
+              <span className="font-medium text-[var(--accent-brass)]">
                 {book.genre}
               </span>
             </div>
 
-            <h1 className="mt-4 font-[family-name:var(--font-display)] text-5xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-6xl">
+            <h1 className="mt-3 font-[family-name:var(--font-serif)] text-5xl font-semibold tracking-tight text-[var(--text-main)] sm:text-6xl">
               {book.title}
             </h1>
 
-            <p className="mt-2 font-[family-name:var(--font-serif)] text-lg italic text-[var(--text-secondary)]">
+            <p className="mt-2 font-[family-name:var(--font-serif)] text-lg italic text-[var(--text-sub)]">
               By {book.authorDisplayed}
             </p>
 
             {book.authorNote && (
-              <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)] p-4 text-xs leading-relaxed text-[var(--text-secondary)]">
-                <Info className="mt-0.5 h-4 w-4 shrink-0 text-[var(--highlight)]" />
-                <span>{book.authorNote}</span>
-              </div>
+              <p className="mt-5 border-l-2 border-[var(--accent-brass-line)] pl-4 text-xs leading-relaxed text-[var(--text-sub)]">
+                {book.authorNote}
+              </p>
             )}
 
-            <div className="mt-7 space-y-4 font-[family-name:var(--font-serif)] text-base leading-[1.82] text-[var(--text-primary)]">
+            <div className="mt-8 space-y-5 text-sm leading-[1.88] text-[var(--text-sub)] sm:text-base">
               {book.description.map((para, idx) => (
                 <p
                   key={idx}
-                  className={idx === 0 ? "editorial-dropcap" : undefined}
+                  className={
+                    idx === 0
+                      ? "editorial-dropcap text-[var(--text-main)]"
+                      : undefined
+                  }
                 >
                   {para}
                 </p>
               ))}
             </div>
 
-            {/* Buy Links */}
-            <div className="editorial-card mt-9 rounded-2xl p-6 sm:p-8">
-              <h2 className="font-[family-name:var(--font-display)] text-2xl font-semibold text-[var(--text-primary)]">
-                {isComingSoon ? "Availability" : `Buy ${book.title}`}
+            {/* Retailer Editions */}
+            <div className="mt-10 border border-[var(--border-line)] bg-[var(--surface-card)] p-7 sm:p-9">
+              <h2 className="font-[family-name:var(--font-serif)] text-2xl font-semibold text-[var(--text-main)]">
+                {isComingSoon ? "Publication Status" : `Acquire ${book.title}`}
               </h2>
 
               {book.purchaseLinks.length > 0 ? (
-                <div className="mt-4 flex flex-wrap gap-3">
+                <div className="mt-5 flex flex-wrap gap-3">
                   {book.purchaseLinks.map((link) => (
                     <a
                       key={link.label}
                       href={link.url}
                       target="_blank"
                       rel="noreferrer"
-                      className={`inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.12em] transition-colors ${
-                        link.primary
-                          ? "bg-[var(--accent-primary)] text-[var(--on-accent)] hover:bg-[var(--accent-primary-hover)]"
-                          : "border border-[var(--border-color)] bg-[var(--bg-secondary)] text-[var(--text-primary)] hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]"
+                      className={`px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] ${
+                        link.primary ? "btn-pop-burgundy" : "btn-pop-glass"
                       }`}
                     >
                       <span>{link.label}</span>
@@ -191,14 +184,14 @@ export default async function BookDetailPage({
                   ))}
                 </div>
               ) : (
-                <p className="mt-2 text-sm text-[var(--text-secondary)]">
+                <p className="mt-2 text-sm text-[var(--text-sub)]">
                   Currently writing / editing. Purchase links will be added once
                   the release date is announced.
                 </p>
               )}
 
               {book.verificationNote && (
-                <p className="mt-5 border-t border-[var(--border-color)] pt-4 text-xs leading-relaxed text-[var(--text-secondary)]">
+                <p className="mt-6 border-t border-[var(--border-line)] pt-4 text-xs leading-relaxed text-[var(--text-sub)]">
                   {book.verificationNote}
                 </p>
               )}
@@ -206,30 +199,30 @@ export default async function BookDetailPage({
           </div>
         </div>
 
-        {/* Other Books */}
+        {/* Further Works */}
         {otherBooks.length > 0 && (
-          <div className="mt-16 border-t border-[var(--border-color)] pt-12">
-            <h2 className="font-[family-name:var(--font-display)] text-3xl font-semibold text-[var(--text-primary)]">
-              More Books by {authorProfile.name}
+          <div className="mt-20 border-t border-[var(--border-line)] pt-12">
+            <h2 className="font-[family-name:var(--font-serif)] text-3xl font-semibold text-[var(--text-main)]">
+              Further Works by {authorProfile.name}
             </h2>
-            <div className="mt-6 grid gap-6 sm:grid-cols-2">
+            <div className="mt-8 grid gap-8 sm:grid-cols-2">
               {otherBooks.map((item) => (
                 <Link
                   key={item.slug}
                   href={`/books/${item.slug}`}
-                  className="editorial-card group flex items-center gap-5 rounded-xl p-5"
+                  className="group flex items-center gap-6 border border-[var(--border-line)] bg-[var(--surface-card)] p-5 transition-colors hover:border-[var(--accent-primary)]"
                 >
                   <div className="w-20 shrink-0">
                     <BookCover book={item} size="sm" />
                   </div>
                   <div>
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--highlight)]">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--accent-primary)]">
                       {item.status}
                     </p>
-                    <h3 className="mt-1 font-[family-name:var(--font-display)] text-2xl font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent-primary)]">
+                    <h3 className="mt-1 font-[family-name:var(--font-serif)] text-2xl font-semibold text-[var(--text-main)] group-hover:text-[var(--accent-primary)]">
                       {item.title}
                     </h3>
-                    <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
+                    <p className="mt-1 text-xs text-[var(--text-sub)]">
                       {item.genre}
                     </p>
                   </div>

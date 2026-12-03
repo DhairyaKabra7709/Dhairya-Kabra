@@ -26,95 +26,42 @@ export function BookCover({
   }, [book.coverImage]);
 
   const titleSizeClass = {
-    sm: "text-2xl leading-[1.06]",
-    md: "text-3xl leading-[1.05]",
-    lg: "text-4xl sm:text-[2.6rem] leading-[1.03]",
+    sm: "text-xl leading-[1.08]",
+    md: "text-2xl leading-[1.06]",
+    lg: "text-3xl leading-[1.04]",
   }[size];
 
   return (
     <div
-      className={`book-jacket relative aspect-[2/3] w-full overflow-hidden rounded-r-md rounded-l-[2px] select-none ${className}`}
-      style={{ backgroundColor: book.coverTheme.bg }}
+      className={`book-jacket relative aspect-[2/3] w-full overflow-hidden rounded-[2px] border border-[#D9D0C3] bg-[#29231F] select-none ${className}`}
     >
-      {/* Original Author-Supplied Cover Image */}
-      {showOriginalImage && (
+      {showOriginalImage ? (
         <img
           ref={imgRef}
           src={book.coverImage}
-          alt={`${book.title} original cover`}
+          alt={`${book.title} cover artwork`}
           onError={() => setImageFailed(true)}
           className="relative z-10 h-full w-full object-cover"
         />
-      )}
-
-      {/* Editorial Clothbound Jacket (displayed until original cover image is supplied) */}
-      {!showOriginalImage && (
-        <div
-          className="relative z-10 flex h-full flex-col justify-between p-6 sm:p-7"
-          style={{
-            background: `linear-gradient(155deg, ${book.coverTheme.bg} 0%, #17191D 100%)`,
-          }}
-        >
-          <div
-            className="pointer-events-none absolute inset-3 rounded-sm border opacity-35"
-            style={{ borderColor: book.coverTheme.border }}
-          />
-
-          <div className="relative z-10 text-center">
-            <p
-              className="text-[10px] font-semibold uppercase tracking-[0.26em]"
-              style={{ color: book.coverTheme.accentColor }}
-            >
-              {book.authorDisplayed.includes("Maheshwari")
-                ? "Dhairya Kabra"
-                : book.authorDisplayed}
-            </p>
-            <span
-              className="mx-auto mt-2.5 block h-px w-8 opacity-60"
-              style={{ backgroundColor: book.coverTheme.border }}
-            />
-          </div>
-
-          <div className="relative z-10 my-auto text-center">
-            {book.series &&
-              book.series !== "Standalone" &&
-              book.series !== "To be confirmed" && (
-                <p
-                  className="mb-2 text-[9px] uppercase tracking-[0.22em] opacity-80"
-                  style={{ color: book.coverTheme.accentColor }}
-                >
-                  {book.series}
-                </p>
-              )}
-            <h3
-              className={`font-[family-name:var(--font-display)] font-semibold tracking-tight ${titleSizeClass}`}
-              style={{ color: book.coverTheme.titleColor }}
-            >
-              {book.title}
-            </h3>
-            <p
-              className="mt-2 font-[family-name:var(--font-serif)] text-xs italic opacity-85"
-              style={{ color: book.coverTheme.accentColor }}
-            >
-              {book.genre}
-            </p>
-          </div>
-
-          <div className="relative z-10 text-center">
-            <span
-              className="inline-block rounded-full border px-3 py-1 text-[9px] font-semibold uppercase tracking-[0.18em]"
-              style={{
-                borderColor: book.coverTheme.border,
-                color: book.coverTheme.titleColor,
-              }}
-            >
-              {book.status === "Coming Soon / Work in Progress"
-                ? "Coming Soon"
-                : book.format}
-            </span>
-          </div>
+      ) : (
+        <div className="relative z-10 flex h-full flex-col justify-between bg-[#29231F] p-6 text-center text-[#F4EFE6]">
+          <p className="text-[10px] uppercase tracking-[0.22em] text-[#B49A72]">
+            {authorProfileName(book)}
+          </p>
+          <h3 className={`font-[family-name:var(--font-serif)] italic ${titleSizeClass}`}>
+            {book.title}
+          </h3>
+          <span className="text-[10px] uppercase tracking-[0.18em] text-[#D9D0C3]">
+            {book.status}
+          </span>
         </div>
       )}
     </div>
   );
+}
+
+function authorProfileName(book: Book) {
+  return book.authorDisplayed.includes("Maheshwari")
+    ? "Dhairya Kabra"
+    : book.authorDisplayed;
 }

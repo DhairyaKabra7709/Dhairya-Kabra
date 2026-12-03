@@ -1,6 +1,7 @@
 import { HeroSpotlight } from "@/components/HeroSpotlight";
 import { BooksCatalog } from "@/components/BooksCatalog";
-import { BeyondBooksSection } from "@/components/BeyondBooksSection";
+import { DestinyUniverseTimeline } from "@/components/DestinyUniverseTimeline";
+import { ComingSoonSection } from "@/components/ComingSoonSection";
 import { AboutSection } from "@/components/AboutSection";
 
 export default function HomePage() {
@@ -8,7 +9,8 @@ export default function HomePage() {
     <>
       <HeroSpotlight />
       <BooksCatalog />
-      <BeyondBooksSection />
+      <DestinyUniverseTimeline />
+      <ComingSoonSection />
       <AboutSection />
     </>
   );
