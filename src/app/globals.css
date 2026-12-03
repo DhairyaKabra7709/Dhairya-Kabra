@@ -1,0 +1,146 @@
+@import "tailwindcss";
+
+:root {
+  /* LIGHT MODE — Ivory Cream & Editorial Warmth */
+  --bg-main: #f8f5ef;
+  --bg-secondary: #eee7da;
+  --bg-card: #fffefb;
+  --text-primary: #252821;
+  --text-secondary: #77786d;
+  --accent-primary: #a65f49;
+  --accent-primary-hover: #8f4e3a;
+  --accent-secondary: #425b49;
+  --accent-secondary-hover: #354a3b;
+  --border-color: #ded5c7;
+  --highlight: #b99a62;
+  --on-accent: #fffefb;
+  --on-secondary: #fffefb;
+  --card-shadow: 0 10px 30px -14px rgba(37, 40, 33, 0.12);
+
+  --font-cormorant: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-lora: "Lora", Georgia, "Times New Roman", serif;
+  --font-jakarta: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+html.dark {
+  /* DARK MODE — Deep Evergreen & Champagne Gold */
+  --bg-main: #17221d;
+  --bg-secondary: #202d26;
+  --bg-card: #29382f;
+  --text-primary: #f4efe5;
+  --text-secondary: #b8c0b3;
+  --accent-primary: #d18a70;
+  --accent-primary-hover: #df9b82;
+  --accent-secondary: #91a58e;
+  --accent-secondary-hover: #a4b8a1;
+  --border-color: #3c4a40;
+  --highlight: #c9ad78;
+  --on-accent: #17221d;
+  --on-secondary: #17221d;
+  --card-shadow: 0 14px 36px -14px rgba(8, 13, 10, 0.55);
+}
+
+@theme inline {
+  --font-display: var(--font-cormorant), Georgia, "Times New Roman", serif;
+  --font-serif: var(--font-lora), Georgia, serif;
+  --font-sans: var(--font-jakarta), -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg-main);
+  color: var(--text-primary);
+}
+
+body {
+  background-color: var(--bg-main);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease;
+}
+
+::selection {
+  background-color: var(--accent-primary);
+  color: var(--on-accent);
+}
+
+/* Literary drop cap */
+.editorial-dropcap::first-letter {
+  font-family: var(--font-display);
+  float: left;
+  font-size: 4rem;
+  line-height: 0.82;
+  padding-top: 0.14rem;
+  padding-right: 0.65rem;
+  font-weight: 600;
+  color: var(--accent-primary);
+}
+
+/* Tactile book display shadow & smooth hover transition */
+.book-jacket {
+  position: relative;
+  box-shadow:
+    -12px 18px 34px -10px rgba(23, 34, 29, 0.28),
+    -4px 6px 12px -4px rgba(23, 34, 29, 0.16),
+    inset 3px 0 6px rgba(255, 255, 255, 0.2);
+  transition:
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html.dark .book-jacket {
+  box-shadow:
+    -14px 20px 38px -10px rgba(5, 10, 7, 0.62),
+    -4px 8px 14px -4px rgba(5, 10, 7, 0.38),
+    inset 3px 0 8px rgba(255, 255, 255, 0.14);
+}
+
+.book-jacket::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  left: 0;
+  width: 11px;
+  background: linear-gradient(
+    90deg,
+    rgba(15, 22, 18, 0.28) 0%,
+    rgba(255, 255, 255, 0.16) 40%,
+    rgba(15, 22, 18, 0.08) 75%,
+    transparent 100%
+  );
+  z-index: 20;
+  pointer-events: none;
+}
+
+.book-jacket:hover {
+  transform: translateY(-6px) rotate(-0.5deg);
+}
+
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-up {
+  animation: fadeSlideUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.editorial-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--card-shadow);
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
