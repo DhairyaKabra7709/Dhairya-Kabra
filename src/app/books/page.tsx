@@ -11,8 +11,8 @@ export const metadata: Metadata = {
 export default function BooksPage() {
   return (
     <>
-      <section className="relative -mt-[76px] overflow-hidden border-b border-[var(--border-line)] bg-[var(--surface-base)] pb-14 pt-[124px] text-[var(--text-main)] sm:pb-16 sm:pt-[144px]">
-        {/* Image 3: Books — A Literary Collection */}
+      <section className="relative -mt-[76px] overflow-hidden border-b border-[var(--obs-border-subtle)] bg-[var(--obs-bg)] pb-14 pt-[124px] text-[var(--obs-text)] sm:pb-16 sm:pt-[144px]">
+        {/* Image 3: Books — Subtle Literary Collection Backdrop */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 z-0"
@@ -21,33 +21,28 @@ export default function BooksPage() {
             src="/images/backgrounds/03-literary-collection.jpg"
             alt=""
             loading="eager"
+            style={{ opacity: "var(--obs-photo-opacity)" }}
             className="h-full w-full object-cover object-center"
           />
           <div
             className="absolute inset-0"
-            style={{
-              background:
-                "linear-gradient(90deg, var(--scrim-photo-strong) 0%, var(--scrim-photo) 52%, transparent 100%)",
-            }}
+            style={{ background: "var(--obs-scrim-side)" }}
           />
           <div
-            className="absolute inset-x-0 bottom-0 h-12"
-            style={{
-              background:
-                "linear-gradient(to top, var(--surface-card), transparent)",
-            }}
+            className="absolute inset-x-0 bottom-0 h-16"
+            style={{ background: "var(--obs-scrim-fade)" }}
           />
         </div>
 
-        <div className="relative z-10 mx-auto max-w-6xl px-6 lg:px-8">
-          <div className="liquid-glass-panel max-w-2xl rounded-2xl p-7 sm:p-9">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[var(--accent-brass)]">
+        <div className="relative z-10 mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
+          <div className="obs-glass max-w-2xl rounded-[22px] p-7 sm:p-9">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[var(--obs-accent)]">
               Complete Bibliography
             </p>
-            <h1 className="mt-2 font-[family-name:var(--font-serif)] text-5xl font-semibold tracking-tight text-[var(--text-main)] sm:text-6xl">
+            <h1 className="mt-2 font-[family-name:var(--font-serif)] text-5xl font-medium tracking-tight text-[var(--obs-text)] sm:text-6xl">
               Works by {authorProfile.name}
             </h1>
-            <p className="mt-3 text-sm leading-[1.8] text-[var(--text-main)]/85 sm:text-base">
+            <p className="mt-3 text-sm leading-[1.8] text-[var(--obs-muted)] sm:text-base">
               Published editions, retail listings, and upcoming manuscripts in
               progress.
             </p>

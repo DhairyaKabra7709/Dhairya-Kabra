@@ -33,7 +33,7 @@ export function BookCover({
 
   return (
     <div
-      className={`book-jacket relative aspect-[2/3] w-full overflow-hidden rounded-[2px] border border-[#D9D0C3] bg-[#29231F] select-none ${className}`}
+      className={`book-jacket relative aspect-[2/3] w-full overflow-hidden rounded-xl bg-[var(--obs-cover-bg)] select-none ${className}`}
     >
       {showOriginalImage ? (
         <img

@@ -5,7 +5,7 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 
 export const metadata: Metadata = {
-  title: `${authorProfile.name} — Author & Writer`,
+  title: `${authorProfile.name} — Author & Writer | OBSIDIAN — DK Edition`,
   description: authorProfile.shortDescription,
 };
 
@@ -13,10 +13,18 @@ const themeInitScript = `
 (function() {
   try {
     var saved = localStorage.getItem('dk-theme');
-    if (saved === 'dark') {
-      document.documentElement.classList.add('dark');
+    if (saved === 'light') {
+      document.documentElement.classList.add('light');
+      document.documentElement.style.colorScheme = 'light';
     } else {
-      document.documentElement.classList.remove('dark');
+      document.documentElement.classList.remove('light');
+      document.documentElement.style.colorScheme = 'dark';
+    }
+    var glass = localStorage.getItem('dk-glass');
+    if (glass === 'clear' || glass === 'frosted') {
+      document.documentElement.setAttribute('data-glass', glass);
+    } else {
+      document.documentElement.removeAttribute('data-glass');
     }
   } catch (e) {}
 })();
@@ -42,9 +50,17 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className="min-h-screen flex flex-col bg-[var(--surface-base)] text-[var(--text-main)] antialiased">
+      <body className="min-h-screen flex flex-col bg-[var(--obs-bg)] text-[var(--obs-text)] antialiased">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[9999] focus:rounded-lg focus:bg-[var(--obs-accent)] focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-[var(--obs-ink-on-accent)]"
+        >
+          Skip to main content
+        </a>
         <Header />
-        <main className="flex-1">{children}</main>
+        <main id="main-content" tabIndex={-1} className="flex-1">
+          {children}
+        </main>
         <Footer />
       </body>
     </html>

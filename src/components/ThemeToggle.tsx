@@ -4,20 +4,21 @@ import { useEffect, useState } from "react";
 import { Moon, Sun } from "lucide-react";
 
 export function ThemeToggle() {
-  const [isDark, setIsDark] = useState(false);
+  const [isLight, setIsLight] = useState(false);
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
     setMounted(true);
-    setIsDark(document.documentElement.classList.contains("dark"));
+    setIsLight(document.documentElement.classList.contains("light"));
   }, []);
 
   const toggleTheme = () => {
-    const nextDark = !isDark;
-    setIsDark(nextDark);
-    document.documentElement.classList.toggle("dark", nextDark);
+    const nextLight = !isLight;
+    setIsLight(nextLight);
+    document.documentElement.classList.toggle("light", nextLight);
+    document.documentElement.style.colorScheme = nextLight ? "light" : "dark";
     try {
-      localStorage.setItem("dk-theme", nextDark ? "dark" : "light");
+      localStorage.setItem("dk-theme", nextLight ? "light" : "dark");
     } catch {
       // Ignore storage restrictions
     }
@@ -27,19 +28,19 @@ export function ThemeToggle() {
     <button
       type="button"
       onClick={toggleTheme}
-      aria-label={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
-      title={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
-      className="btn-pop-glass px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.12em]"
+      aria-label={isLight ? "Switch to Obsidian Dark Mode" : "Switch to Light Mode"}
+      title={isLight ? "Switch to Obsidian Dark Mode" : "Switch to Light Mode"}
+      className="obs-btn-secondary !min-h-[38px] !w-[38px] !p-0 sm:!w-auto sm:!px-3 !text-[11px] uppercase tracking-[0.12em]"
     >
-      {mounted && isDark ? (
+      {mounted && isLight ? (
         <>
-          <Sun className="h-3.5 w-3.5 text-[#CDB287]" />
-          <span>Light</span>
+          <Moon className="h-3.5 w-3.5 text-[var(--obs-accent)]" aria-hidden="true" />
+          <span className="hidden sm:inline">Obsidian</span>
         </>
       ) : (
         <>
-          <Moon className="h-3.5 w-3.5 text-[#632D3A]" />
-          <span>Dark</span>
+          <Sun className="h-3.5 w-3.5 text-[var(--obs-accent)]" aria-hidden="true" />
+          <span className="hidden sm:inline">Light</span>
         </>
       )}
     </button>

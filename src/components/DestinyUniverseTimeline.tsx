@@ -33,9 +33,9 @@ export function DestinyUniverseTimeline({
   return (
     <section
       id="destiny-universe"
-      className="relative overflow-hidden border-b border-[var(--border-line)] bg-[var(--surface-base)] py-20 text-[var(--text-main)] sm:py-24"
+      className="relative overflow-hidden border-b border-[var(--obs-border-subtle)] bg-[var(--obs-bg)] py-20 text-[var(--obs-text)] sm:py-24"
     >
-      {/* Image 4: Destiny Universe — Stories Connected */}
+      {/* Subtle Atmospheric Literary World Backdrop */}
       {showBackground && (
         <div
           aria-hidden="true"
@@ -45,47 +45,53 @@ export function DestinyUniverseTimeline({
             src="/images/backgrounds/04-stories-connected.jpg"
             alt=""
             loading="lazy"
+            style={{ opacity: "var(--obs-photo-opacity)" }}
             className="h-full w-full object-cover object-center"
           />
           <div
             className="absolute inset-0"
-            style={{ backgroundColor: "var(--scrim-photo)" }}
+            style={{ background: "var(--obs-scrim-vert)" }}
           />
         </div>
       )}
 
-      <ScrollReveal className="relative z-10 mx-auto max-w-6xl px-6 lg:px-8">
-        {/* Liquid Glass Section Header Card */}
-        <div className="liquid-glass-panel flex flex-col justify-between gap-6 rounded-2xl p-6 sm:p-9 md:flex-row md:items-end">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute left-1/2 top-36 -z-0 h-80 w-2/3 -translate-x-1/2 rounded-full bg-[radial-gradient(ellipse_60%_55%_at_50%_50%,rgba(124,117,152,0.14),rgba(200,174,130,0.08)_55%,transparent_75%)] blur-2xl"
+      />
+
+      <ScrollReveal className="relative z-10 mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
+        {/* Crystal Glass Section Header Card */}
+        <div className="obs-glass flex flex-col justify-between gap-6 rounded-[22px] p-6 sm:p-9 md:flex-row md:items-end">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[var(--accent-brass)]">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[var(--obs-accent)]">
               II · Interconnected Fiction Collection
             </p>
-            <h2 className="mt-2 font-[family-name:var(--font-serif)] text-4xl font-semibold tracking-tight text-[var(--text-main)] sm:text-5xl">
+            <h2 className="mt-2 font-[family-name:var(--font-serif)] text-4xl font-medium tracking-tight text-[var(--obs-text)] sm:text-5xl">
               The Destiny Universe
             </h2>
-            <p className="mt-2 font-[family-name:var(--font-serif)] text-lg italic text-[var(--accent-primary)]">
+            <p className="mt-2 font-[family-name:var(--font-serif)] text-lg italic text-[var(--obs-accent)]">
               11 Books. One Universe. Countless Stories.
             </p>
-            <p className="mt-3 max-w-2xl text-sm leading-[1.8] text-[var(--text-main)]/85">
+            <p className="mt-3 max-w-2xl text-sm leading-[1.8] text-[var(--obs-muted)]">
               {destinyUniverse.simpleSummary[0]}
             </p>
           </div>
 
           <Link
             href="/destiny-universe"
-            className="btn-pop-espresso shrink-0 px-6 py-3 text-xs font-semibold uppercase tracking-[0.15em]"
+            className="obs-btn-primary shrink-0 px-6 py-3 text-xs uppercase tracking-[0.14em]"
           >
             <span>Universe Archive</span>
-            <ArrowRight className="h-3.5 w-3.5" />
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           </Link>
         </div>
 
         {/* 2-Column Universe Map */}
-        <div className="mt-10 grid gap-8 lg:grid-cols-12 lg:gap-10">
+        <div className="mt-8 grid gap-8 lg:grid-cols-12 lg:gap-10">
           {/* Left 7 Columns: Floating Glass 11-Title Selector */}
           <div className="lg:col-span-7">
-            <div className="liquid-glass-panel divide-y divide-[var(--border-line)] rounded-2xl">
+            <div className="obs-glass divide-y divide-[var(--obs-border-subtle)] overflow-hidden rounded-[22px]">
               {destinyUniverse.lineup.map((entry) => {
                 const isActive = entry.number === selectedEntry.number;
                 const isPublished = entry.status === "Published";
@@ -96,21 +102,21 @@ export function DestinyUniverseTimeline({
                     type="button"
                     onClick={() => setSelectedBookNum(entry.number)}
                     aria-pressed={isActive}
-                    className={`flex w-full items-center justify-between gap-4 border-l-4 px-5 py-3.5 text-left transition-all ${
+                    className={`flex w-full items-center justify-between gap-4 border-l-3 px-5 py-3.5 text-left transition-all cursor-pointer ${
                       isActive
-                        ? "border-l-[var(--accent-primary)] bg-[var(--surface-inset)]"
-                        : "border-l-transparent hover:bg-white/15"
+                        ? "border-l-[var(--obs-accent)] bg-[var(--obs-surface-active)]"
+                        : "border-l-transparent hover:bg-[var(--obs-surface-hover)]"
                     }`}
                   >
-                    <div className="flex items-baseline gap-4">
-                      <span className="font-[family-name:var(--font-serif)] text-lg font-semibold text-[var(--accent-brass)]">
+                    <div className="flex items-baseline gap-4 min-w-0">
+                      <span className="font-[family-name:var(--font-serif)] text-lg font-semibold text-[var(--obs-accent)] shrink-0">
                         {entry.number}
                       </span>
                       <p
-                        className={`font-[family-name:var(--font-serif)] text-xl font-semibold ${
+                        className={`font-[family-name:var(--font-serif)] text-xl font-medium truncate ${
                           isActive
-                            ? "text-[var(--accent-primary)]"
-                            : "text-[var(--text-main)]"
+                            ? "text-[var(--obs-accent)]"
+                            : "text-[var(--obs-text)]"
                         }`}
                       >
                         {entry.title}
@@ -118,10 +124,10 @@ export function DestinyUniverseTimeline({
                     </div>
 
                     <span
-                      className={`shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] ${
+                      className={`shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] border ${
                         isPublished
-                          ? "bg-[#632D3A] text-[#F4EFE6]"
-                          : "bg-[var(--text-main)]/10 text-[var(--text-sub)]"
+                          ? "border-[var(--obs-accent)]/45 bg-[var(--obs-badge-accent-bg)] text-[var(--obs-accent)]"
+                          : "border-[var(--obs-border-subtle)] bg-[var(--obs-pill-bg)] text-[var(--obs-muted)]"
                       }`}
                     >
                       {isPublished ? "Published" : "Lineup"}
@@ -131,51 +137,53 @@ export function DestinyUniverseTimeline({
               })}
             </div>
 
-            <div className="liquid-glass-panel mt-4 rounded-xl px-4 py-3 text-xs leading-relaxed text-[var(--text-sub)]">
+            <div className="obs-raised mt-4 rounded-xl px-4 py-3 text-xs leading-relaxed text-[var(--obs-muted)]">
               {destinyUniverse.timelineNote}
             </div>
           </div>
 
           {/* Right 5 Columns: Glass Dossier & Character Continuity */}
           <div className="space-y-6 lg:col-span-5">
-            <div className="liquid-glass-panel rounded-2xl p-7">
-              <div className="flex items-center justify-between border-b border-[var(--border-line)] pb-3 text-[11px] uppercase tracking-[0.16em]">
-                <span className="font-semibold text-[var(--accent-primary)]">
+            <div className="obs-glass rounded-[22px] p-7">
+              <div className="flex items-center justify-between border-b border-[var(--obs-border-subtle)] pb-3 text-[11px] uppercase tracking-[0.16em]">
+                <span className="font-semibold text-[var(--obs-accent)]">
                   Book {selectedEntry.number} of 11
                 </span>
-                <span className="font-medium text-[var(--accent-brass)]">
+                <span className="font-medium text-[var(--obs-muted)]">
                   {selectedEntry.status}
                 </span>
               </div>
 
               {matchedBook && (
                 <div className="mx-auto mt-6 w-36">
-                  <BookCover book={matchedBook} size="sm" />
+                  <Link href={`/books/${matchedBook.slug}`} className="block">
+                    <BookCover book={matchedBook} size="sm" />
+                  </Link>
                 </div>
               )}
 
-              <h3 className="mt-5 font-[family-name:var(--font-serif)] text-3xl font-semibold text-[var(--text-main)]">
+              <h3 className="mt-5 font-[family-name:var(--font-serif)] text-3xl font-medium text-[var(--obs-text)]">
                 {selectedEntry.title}
               </h3>
 
-              <p className="mt-3 text-sm leading-[1.8] text-[var(--text-sub)]">
+              <p className="mt-3 text-sm leading-[1.8] text-[var(--obs-muted)]">
                 {selectedEntry.description}
               </p>
 
               {selectedEntry.href && (
                 <Link
                   href={selectedEntry.href}
-                  className="btn-pop-burgundy mt-6 px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.14em]"
+                  className="obs-btn-primary mt-6 !min-h-[42px] px-6 py-2.5 text-xs uppercase tracking-[0.14em]"
                 >
                   <span>View Edition</span>
-                  <ArrowRight className="h-3.5 w-3.5" />
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </Link>
               )}
             </div>
 
             {/* Character Continuity Glass Panel */}
-            <div className="liquid-glass-panel rounded-2xl p-6">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--accent-brass)]">
+            <div className="obs-glass rounded-[22px] p-6">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--obs-accent)]">
                 Character Continuity
               </p>
 
@@ -185,10 +193,11 @@ export function DestinyUniverseTimeline({
                     key={char.name}
                     type="button"
                     onClick={() => setSelectedCharIdx(idx)}
-                    className={`px-3.5 py-1.5 text-xs font-semibold ${
+                    aria-pressed={selectedCharIdx === idx}
+                    className={`!min-h-[36px] px-3.5 py-1.5 text-xs ${
                       selectedCharIdx === idx
-                        ? "btn-pop-burgundy"
-                        : "btn-pop-glass"
+                        ? "obs-btn-primary"
+                        : "obs-btn-secondary"
                     }`}
                   >
                     {char.name}
@@ -196,14 +205,14 @@ export function DestinyUniverseTimeline({
                 ))}
               </div>
 
-              <div className="mt-4 border-t border-[var(--border-line)] pt-4">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--accent-brass)]">
+              <div className="mt-4 border-t border-[var(--obs-border-subtle)] pt-4">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--obs-accent)]">
                   {selectedChar.introducedIn}
                 </p>
-                <p className="mt-1 font-[family-name:var(--font-serif)] text-2xl font-semibold text-[var(--text-main)]">
+                <p className="mt-1 font-[family-name:var(--font-serif)] text-2xl font-medium text-[var(--obs-text)]">
                   {selectedChar.name}
                 </p>
-                <p className="mt-2 text-xs leading-[1.75] text-[var(--text-sub)]">
+                <p className="mt-2 text-xs leading-[1.75] text-[var(--obs-muted)]">
                   {selectedChar.summary}
                 </p>
               </div>

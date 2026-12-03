@@ -31,84 +31,85 @@ export function AboutSection() {
   return (
     <section
       id="about"
-      className="relative overflow-hidden bg-[var(--surface-base)] py-20 text-[var(--text-main)] sm:py-24"
+      className="relative overflow-hidden bg-[var(--obs-bg)] py-20 text-[var(--obs-text)] sm:py-24"
     >
-      {/* Image 2: About — The Author's Space */}
+      {/* Image 2: Subtle Author's Space Backdrop */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0">
         <img
           src="/images/backgrounds/02-authors-space.jpg"
           alt=""
           loading="lazy"
+          style={{ opacity: "var(--obs-photo-opacity)" }}
           className="h-full w-full object-cover object-center"
         />
         <div
           className="absolute inset-0"
-          style={{ backgroundColor: "var(--scrim-photo)" }}
-        />
-        <div
-          className="absolute inset-x-0 bottom-0 h-16"
-          style={{
-            background:
-              "linear-gradient(to top, var(--surface-wash), transparent)",
-          }}
+          style={{ background: "var(--obs-scrim-vert)" }}
         />
       </div>
 
-      <ScrollReveal className="relative z-10 mx-auto max-w-6xl px-6 lg:px-8">
-        <div className="grid items-start gap-10 lg:grid-cols-12 lg:gap-12">
-          {/* Portrait Column */}
+      <ScrollReveal className="relative z-10 mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
+        <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
+          {/* Portrait Column — Clean Circular Medallion with Subtle Ambient Glow */}
           <div className="lg:col-span-5">
-            <div className="mx-auto max-w-sm border border-[var(--border-line)] bg-[var(--surface-card)] p-4 shadow-lg lg:mx-0">
+            <div className="relative mx-auto max-w-[340px] sm:max-w-[380px]">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -inset-6 -z-10 rounded-full bg-[radial-gradient(circle_at_50%_46%,rgba(200,174,130,0.18),rgba(124,117,152,0.12)_52%,transparent_74%)] blur-2xl"
+              />
               <AuthorPortrait />
-              <div className="mt-3 flex items-center justify-between text-xs text-[var(--text-sub)]">
-                <span className="font-medium text-[var(--text-main)]">
+              <div className="mt-5 flex items-center justify-center gap-3 text-xs text-[var(--obs-muted)]">
+                <span className="font-medium text-[var(--obs-text)]">
                   {authorProfile.name}
+                </span>
+                <span className="text-[var(--obs-accent)]" aria-hidden="true">
+                  ·
                 </span>
                 <span>{authorProfile.location}</span>
               </div>
             </div>
           </div>
 
-          {/* Personal Biography & Writing Journey inside Liquid Glass Panel */}
+          {/* Personal Biography & Writing Journey inside Crystal Glass Panel */}
           <div className="lg:col-span-7">
-            <div className="liquid-glass-panel rounded-2xl p-7 sm:p-10">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[var(--accent-brass)]">
+            <div className="obs-glass rounded-[22px] p-7 sm:p-10">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[var(--obs-accent)]">
                 IV · About the Author
               </p>
 
-              <h2 className="mt-2 font-[family-name:var(--font-serif)] text-4xl font-semibold tracking-tight text-[var(--text-main)] sm:text-5xl">
+              <h2 className="mt-2 font-[family-name:var(--font-serif)] text-4xl font-medium tracking-tight text-[var(--obs-text)] sm:text-5xl">
                 {authorProfile.name}
               </h2>
 
-              <p className="mt-1.5 text-xs font-medium uppercase tracking-[0.16em] text-[var(--accent-primary)]">
+              <p className="mt-1.5 text-xs font-medium uppercase tracking-[0.16em] text-[var(--obs-accent)]">
                 {authorProfile.identity} · Pen Name: {authorProfile.penName}
               </p>
 
-              <div className="mt-6 space-y-4 text-sm leading-[1.85] text-[var(--text-main)]/90 sm:text-base">
-                <p className="editorial-dropcap text-[var(--text-main)]">
+              <div className="mt-6 space-y-4 text-sm leading-[1.85] text-[var(--obs-muted)] sm:text-base">
+                <p className="editorial-dropcap text-[var(--obs-text)]">
                   {authorProfile.fullBio[1]}
                 </p>
                 <p>{authorProfile.fullBio[3]}</p>
               </div>
 
               {/* Writing Journey Highlights */}
-              <div className="mt-8 border-t border-[var(--border-line)] pt-6">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--accent-brass)]">
+              <div className="mt-8 border-t border-[var(--obs-border-subtle)] pt-6">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--obs-accent)]">
                   Writing Journey
                 </p>
-                <div className="mt-4 grid gap-5 sm:grid-cols-2">
+                <div className="mt-4 grid gap-4 sm:grid-cols-2">
                   {creativeJourney.map((step) => (
                     <div
                       key={step.heading}
-                      className="border-l-2 border-[var(--accent-primary)]/50 bg-[var(--surface-inset)] py-2.5 pl-4 pr-3"
+                      className="obs-glass-card rounded-2xl p-4"
                     >
-                      <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--accent-primary)]">
+                      <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--obs-accent)]">
                         {step.label}
                       </p>
-                      <h3 className="mt-1 font-[family-name:var(--font-serif)] text-xl font-semibold text-[var(--text-main)]">
+                      <h3 className="mt-1 font-[family-name:var(--font-serif)] text-xl font-medium text-[var(--obs-text)]">
                         {step.heading}
                       </h3>
-                      <p className="mt-1 text-xs leading-relaxed text-[var(--text-sub)]">
+                      <p className="mt-1 text-xs leading-relaxed text-[var(--obs-muted)]">
                         {step.text}
                       </p>
                     </div>
@@ -119,14 +120,14 @@ export function AboutSection() {
               <div className="mt-8 flex flex-wrap items-center gap-4">
                 <Link
                   href="/about"
-                  className="btn-pop-espresso px-6 py-3 text-xs font-semibold uppercase tracking-[0.15em]"
+                  className="obs-btn-primary px-6 py-3 text-xs uppercase tracking-[0.14em]"
                 >
                   <span>Full Biography</span>
-                  <ArrowRight className="h-3.5 w-3.5" />
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </Link>
                 <Link
                   href="/contact"
-                  className="btn-pop-glass px-6 py-3 text-xs font-semibold uppercase tracking-[0.15em]"
+                  className="obs-btn-secondary px-6 py-3 text-xs uppercase tracking-[0.14em]"
                 >
                   <span>Correspondence</span>
                 </Link>

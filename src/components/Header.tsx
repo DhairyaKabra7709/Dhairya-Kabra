@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
 import { authorProfile } from "@/data/author";
 import { ThemeToggle } from "./ThemeToggle";
+import { GlassToggle } from "./GlassToggle";
 
 const navItems = [
   { label: "Home", href: "/" },
@@ -19,23 +20,59 @@ const navItems = [
 export function Header() {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMobileOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [mobileOpen]);
 
   return (
-    <header className="sticky top-0 z-40 px-4 pt-3 sm:px-6">
-      <div className="liquid-glass-nav mx-auto flex max-w-6xl items-center justify-between rounded-2xl px-5 py-3 lg:px-7">
-        {/* Literary Brand Wordmark */}
-        <Link href="/" className="group flex flex-col focus:outline-none">
-          <span className="font-[family-name:var(--font-serif)] text-xl font-semibold tracking-tight text-[var(--text-main)] transition-colors group-hover:text-[var(--accent-primary)] sm:text-2xl">
-            {authorProfile.name}
+    <header className="sticky top-3 z-50 px-3 sm:px-6 pointer-events-none">
+      <div
+        className={`pointer-events-auto obs-glass-header mx-auto flex max-w-6xl items-center justify-between gap-3 rounded-[20px] px-4 sm:px-6 ${
+          scrolled ? "is-scrolled py-2.5" : "py-3"
+        }`}
+      >
+        {/* Brand Wordmark: DK Monogram + Full Author Name */}
+        <Link
+          href="/"
+          className="group flex items-center gap-2.5 sm:gap-3 min-w-0 shrink-0 focus-visible:outline-[var(--obs-accent)]"
+          aria-label={`${authorProfile.name} — Home`}
+        >
+          <span className="font-[family-name:var(--font-serif)] text-2xl sm:text-[26px] leading-none font-semibold tracking-tight text-[var(--obs-accent)]">
+            {authorProfile.monogram}
           </span>
-          <span className="text-[9px] font-medium uppercase tracking-[0.22em] text-[var(--accent-brass)]">
-            Author &amp; Writer
+          <span
+            className="h-4 w-px bg-[var(--obs-divider)] shrink-0"
+            aria-hidden="true"
+          />
+          <span className="font-[family-name:var(--font-serif)] text-[14px] sm:text-[16px] font-medium uppercase tracking-[0.12em] sm:tracking-[0.16em] text-[var(--obs-text)] transition-colors group-hover:text-[var(--obs-accent)] truncate">
+            {authorProfile.name}
           </span>
         </Link>
 
         {/* Floating Glass Navigation + Theme Toggle */}
         <div className="hidden items-center gap-3 lg:flex">
-          <nav className="flex items-center gap-1" aria-label="Primary">
+          <nav
+            className="flex items-center gap-1 pr-2 border-r border-[var(--obs-border)]"
+            aria-label="Primary"
+          >
             {navItems.map((item) => {
               const isActive =
                 item.href === "/"
@@ -45,35 +82,47 @@ export function Header() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`whitespace-nowrap rounded-full px-3.5 py-1.5 text-[11px] font-medium uppercase tracking-[0.13em] transition-all ${
+                  aria-current={isActive ? "page" : undefined}
+                  className={`relative whitespace-nowrap rounded-xl px-3 py-1.5 text-[12px] font-medium tracking-[0.06em] transition-all ${
                     isActive
-                      ? "bg-[#632D3A] text-[#F4EFE6] shadow-sm"
-                      : "text-[var(--text-main)]/80 hover:bg-white/20 hover:text-[var(--accent-primary)]"
+                      ? "bg-[var(--obs-surface-active)] text-[var(--obs-text)] border border-[var(--obs-border)] shadow-[inset_0_1px_0_var(--obs-highlight-soft)]"
+                      : "border border-transparent text-[var(--obs-muted)] hover:bg-[var(--obs-surface-hover)] hover:text-[var(--obs-text)]"
                   }`}
                 >
-                  {item.label}
+                  <span>{item.label}</span>
+                  {isActive && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-x-3 -bottom-0.5 h-[1.5px] rounded-full bg-[var(--obs-accent)]"
+                    />
+                  )}
                 </Link>
               );
             })}
           </nav>
 
-          <ThemeToggle />
+          <div className="flex items-center gap-2">
+            <GlassToggle />
+            <ThemeToggle />
+          </div>
         </div>
 
         {/* Mobile Controls */}
-        <div className="flex items-center gap-2 lg:hidden">
+        <div className="flex items-center gap-1.5 lg:hidden shrink-0">
+          <GlassToggle />
           <ThemeToggle />
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-expanded={mobileOpen}
+            aria-controls="obsidian-mobile-drawer"
             aria-label="Toggle navigation menu"
-            className="btn-pop-glass p-2"
+            className="obs-btn-secondary !min-h-[38px] !w-[38px] !p-0"
           >
             {mobileOpen ? (
-              <X className="h-5 w-5" />
+              <X className="h-4.5 w-4.5" aria-hidden="true" />
             ) : (
-              <Menu className="h-5 w-5" />
+              <Menu className="h-4.5 w-4.5" aria-hidden="true" />
             )}
           </button>
         </div>
@@ -81,8 +130,11 @@ export function Header() {
 
       {/* Compact Floating Glass Mobile Drawer */}
       {mobileOpen && (
-        <div className="liquid-glass-panel mx-auto mt-2 max-w-6xl rounded-2xl px-5 py-5 lg:hidden">
-          <nav className="flex flex-col gap-2" aria-label="Mobile navigation">
+        <div
+          id="obsidian-mobile-drawer"
+          className="pointer-events-auto obs-glass-menu obs-animate-panel mx-auto mt-2.5 max-w-6xl rounded-[22px] p-4 sm:p-5 lg:hidden"
+        >
+          <nav className="flex flex-col gap-1.5" aria-label="Mobile navigation">
             {navItems.map((item) => {
               const isActive =
                 item.href === "/"
@@ -93,13 +145,14 @@ export function Header() {
                   key={item.href}
                   href={item.href}
                   onClick={() => setMobileOpen(false)}
-                  className={`rounded-full px-4 py-2 text-xs font-medium uppercase tracking-[0.14em] ${
+                  aria-current={isActive ? "page" : undefined}
+                  className={`flex items-center justify-between rounded-xl px-4 py-2.5 min-h-[44px] text-sm font-medium tracking-[0.06em] border transition-colors ${
                     isActive
-                      ? "bg-[#632D3A] text-[#F4EFE6]"
-                      : "text-[var(--text-main)] hover:bg-white/15"
+                      ? "border-[var(--obs-accent)]/45 bg-[var(--obs-surface-active)] text-[var(--obs-accent)]"
+                      : "border-transparent text-[var(--obs-text)] hover:bg-[var(--obs-surface-hover)] hover:text-[var(--obs-accent)]"
                   }`}
                 >
-                  {item.label}
+                  <span>{item.label}</span>
                 </Link>
               );
             })}

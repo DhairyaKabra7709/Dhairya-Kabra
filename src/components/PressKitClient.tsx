@@ -26,35 +26,35 @@ function CopyBioCard({
   };
 
   return (
-    <div className="border border-[var(--border-line)] bg-[var(--surface-card)] p-7">
-      <div className="flex items-start justify-between gap-4 border-b border-[var(--border-line)] pb-4">
+    <div className="obs-glass-card rounded-[20px] p-7">
+      <div className="flex items-start justify-between gap-4 border-b border-[var(--obs-border-subtle)] pb-4">
         <div>
-          <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--accent-brass)]">
+          <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--obs-accent)]">
             {wordCount}
           </span>
-          <h3 className="mt-1 font-[family-name:var(--font-serif)] text-2xl font-semibold text-[var(--text-main)]">
+          <h3 className="mt-1 font-[family-name:var(--font-serif)] text-2xl font-medium text-[var(--obs-text)]">
             {label}
           </h3>
         </div>
         <button
           type="button"
           onClick={handleCopy}
-          className="btn-pop-glass px-4 py-1.5 text-xs font-semibold"
+          className="obs-btn-secondary !min-h-[36px] px-4 py-1.5 text-xs"
         >
           {copied ? (
             <>
-              <Check className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
+              <Check className="h-3.5 w-3.5 text-[var(--obs-accent)]" aria-hidden="true" />
               <span>Copied</span>
             </>
           ) : (
             <>
-              <Copy className="h-3.5 w-3.5" />
+              <Copy className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Copy</span>
             </>
           )}
         </button>
       </div>
-      <div className="mt-5 space-y-3 whitespace-pre-line text-sm leading-[1.85] text-[var(--text-sub)]">
+      <div className="mt-5 space-y-3 whitespace-pre-line text-sm leading-[1.85] text-[var(--obs-muted)]">
         {text}
       </div>
     </div>
