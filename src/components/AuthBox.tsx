@@ -305,7 +305,7 @@ export function AuthBox({
           <form onSubmit={handleRequestCode} className="space-y-3" noValidate>
             {!emailConfigured && (
               <p className="text-xs text-[var(--obs-muted)]">
-                Outbound email (<code className="text-[var(--obs-accent)]">Gmail SMTP</code> or <code className="text-[var(--obs-accent)]">RESEND_API_KEY</code>) is not configured in <code className="text-[var(--obs-accent)]">.env.local</code> yet. Requesting a code will show a one-time local verification code here for reader sign-in.
+                Email sign-in is temporarily unavailable. Please try again later.
               </p>
             )}
             <div className="grid gap-3 sm:grid-cols-2">
