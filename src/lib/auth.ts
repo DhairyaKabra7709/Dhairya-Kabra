@@ -323,6 +323,15 @@ export async function issueEmailVerificationCode(params: {
   const ownerEmail = getSiteOwnerEmail();
   const configured = isEmailConfigured();
 
+  if (process.env.NODE_ENV === "production" && !configured) {
+    return {
+      ok: false,
+      emailConfigured: false,
+      emailSent: false,
+      error: "Email sign-in is temporarily unavailable. Please try again later.",
+    };
+  }
+
   if (normalizedEmail === ownerEmail && !configured) {
     return {
       ok: false,
