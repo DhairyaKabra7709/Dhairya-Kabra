@@ -1,5 +1,6 @@
 import { mkdir, readFile, writeFile, unlink } from "node:fs/promises";
 import path from "node:path";
+import publishedGallery from "./gallery.json";
 
 export type GalleryCategory = "photo" | "quote";
 
@@ -93,13 +94,17 @@ async function ensureGalleryDirs() {
 }
 
 export async function readGalleryIndex(): Promise<GalleryPhoto[]> {
-  await ensureGalleryDirs();
+  // Published artwork ships with the site; reading it must not require writes
+  // to the deployment filesystem. Local uploads can extend this collection.
+  const published = publishedGallery as GalleryPhoto[];
   try {
     const raw = await readFile(INDEX_PATH, "utf8");
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
+    if (!Array.isArray(parsed)) return published;
+    const ids = new Set(parsed.map((item: GalleryPhoto) => item.id));
+    return [...parsed, ...published.filter((item) => !ids.has(item.id))];
   } catch {
-    return [];
+    return published;
   }
 }
 
@@ -129,3 +134,4 @@ export async function deleteGalleryFile(filename: string): Promise<void> {
     // File may already be removed
   }
 }
+
