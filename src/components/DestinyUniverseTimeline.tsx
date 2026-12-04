@@ -6,6 +6,7 @@ import { ArrowRight } from "lucide-react";
 import { books, destinyUniverse } from "@/data/author";
 import { BookCover } from "./BookCover";
 import { ScrollReveal } from "./ScrollReveal";
+import { ScrollParallax } from "./ScrollParallax";
 
 export function DestinyUniverseTimeline({
   showBackground = true,
@@ -41,13 +42,15 @@ export function DestinyUniverseTimeline({
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 z-0"
         >
-          <img
-            src="/images/backgrounds/04-stories-connected.jpg"
-            alt=""
-            loading="lazy"
-            style={{ opacity: "var(--obs-photo-opacity)" }}
-            className="h-full w-full object-cover object-center"
-          />
+          <ScrollParallax speed={26} scale={1.06} className="h-full w-full">
+            <img
+              src="/images/backgrounds/04-stories-connected.jpg"
+              alt=""
+              loading="lazy"
+              style={{ opacity: "var(--obs-photo-opacity)" }}
+              className="h-full w-full object-cover object-center"
+            />
+          </ScrollParallax>
           <div
             className="absolute inset-0"
             style={{ background: "var(--obs-scrim-vert)" }}
@@ -60,9 +63,10 @@ export function DestinyUniverseTimeline({
         className="pointer-events-none absolute left-1/2 top-36 -z-0 h-80 w-2/3 -translate-x-1/2 rounded-full bg-[radial-gradient(ellipse_60%_55%_at_50%_50%,rgba(124,117,152,0.14),rgba(200,174,130,0.08)_55%,transparent_75%)] blur-2xl"
       />
 
-      <ScrollReveal className="relative z-10 mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
+      <div className="relative z-10 mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
         {/* Crystal Glass Section Header Card */}
-        <div className="obs-glass flex flex-col justify-between gap-6 rounded-[22px] p-6 sm:p-9 md:flex-row md:items-end">
+        <ScrollReveal variant="blur-up">
+          <div className="obs-glass flex flex-col justify-between gap-6 rounded-[22px] p-6 sm:p-9 md:flex-row md:items-end">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[var(--obs-accent)]">
               II · Interconnected Fiction Collection
@@ -86,11 +90,12 @@ export function DestinyUniverseTimeline({
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           </Link>
         </div>
+        </ScrollReveal>
 
         {/* 2-Column Universe Map */}
         <div className="mt-8 grid gap-8 lg:grid-cols-12 lg:gap-10">
           {/* Left 7 Columns: Floating Glass 11-Title Selector */}
-          <div className="lg:col-span-7">
+          <ScrollReveal variant="fade-left" delay={80} className="lg:col-span-7 min-w-0">
             <div className="obs-glass divide-y divide-[var(--obs-border-subtle)] overflow-hidden rounded-[22px]">
               {destinyUniverse.lineup.map((entry) => {
                 const isActive = entry.number === selectedEntry.number;
@@ -140,10 +145,10 @@ export function DestinyUniverseTimeline({
             <div className="obs-raised mt-4 rounded-xl px-4 py-3 text-xs leading-relaxed text-[var(--obs-muted)]">
               {destinyUniverse.timelineNote}
             </div>
-          </div>
+          </ScrollReveal>
 
           {/* Right 5 Columns: Glass Dossier & Character Continuity */}
-          <div className="space-y-6 lg:col-span-5">
+          <ScrollReveal variant="fade-right" delay={160} className="space-y-6 lg:col-span-5 min-w-0">
             <div className="obs-glass rounded-[22px] p-7">
               <div className="flex items-center justify-between border-b border-[var(--obs-border-subtle)] pb-3 text-[11px] uppercase tracking-[0.16em]">
                 <span className="font-semibold text-[var(--obs-accent)]">
@@ -217,9 +222,9 @@ export function DestinyUniverseTimeline({
                 </p>
               </div>
             </div>
-          </div>
+          </ScrollReveal>
         </div>
-      </ScrollReveal>
+      </div>
     </section>
   );
 }

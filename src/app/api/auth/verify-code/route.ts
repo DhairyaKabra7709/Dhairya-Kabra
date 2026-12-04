@@ -10,10 +10,23 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function POST(request: NextRequest) {
+  let body: { email?: unknown; code?: unknown; displayName?: unknown };
   try {
-    const body = await request.json();
+    body = (await request.json()) as {
+      email?: unknown;
+      code?: unknown;
+      displayName?: unknown;
+    };
+  } catch {
+    return NextResponse.json(
+      { error: "Invalid JSON verification payload." },
+      { status: 400 }
+    );
+  }
+
+  try {
     const email = String(body?.email ?? "").trim();
-    const code = String(body?.code ?? "").trim();
+    const code = String(body?.code ?? "").replace(/\s+/g, "").trim();
     const displayName = String(body?.displayName ?? "").trim();
 
     if (!email || !/^\d{6}$/.test(code)) {
@@ -46,10 +59,11 @@ export async function POST(request: NextRequest) {
     });
 
     return response;
-  } catch {
+  } catch (err) {
+    console.error("[verify-code] Unexpected error:", err);
     return NextResponse.json(
-      { error: "Invalid verification request." },
-      { status: 400 }
+      { error: "Unable to verify code right now." },
+      { status: 500 }
     );
   }
 }

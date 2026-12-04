@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { KeyRound, LogOut, Mail, ShieldCheck, UserCheck } from "lucide-react";
 import type { PublicSessionUser } from "@/lib/auth";
 
@@ -32,8 +32,35 @@ export function AuthBox({
     text: string;
   }>({ type: "idle", text: "" });
 
+  const activeTab = mode === "owner" ? "owner" : tab;
+
+  useEffect(() => {
+    if (activeTab === "owner" && ownerEmailHint) {
+      setEmail((prev) => (prev.trim() ? prev : ownerEmailHint));
+    }
+  }, [activeTab, ownerEmailHint]);
+
   async function handleRequestCode(e: React.FormEvent) {
     e.preventDefault();
+    const cleanName = displayName.trim();
+    const cleanEmail = email.trim();
+
+    if (cleanName.length < 2 || cleanName.length > 60) {
+      setNotice({
+        type: "error",
+        text: "Please enter a public display name (2 to 60 characters).",
+      });
+      return;
+    }
+
+    if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      setNotice({
+        type: "error",
+        text: "Please enter a valid email address.",
+      });
+      return;
+    }
+
     setBusy(true);
     setNotice({ type: "idle", text: "" });
     setLocalDemoCode(null);
@@ -42,13 +69,13 @@ export function AuthBox({
       const res = await fetch("/api/auth/request-code", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, displayName }),
+        body: JSON.stringify({ email: cleanEmail, displayName: cleanName }),
       });
-      const json = await res.json();
+      const json = await res.json().catch(() => null);
       if (!res.ok) {
         setNotice({
           type: "error",
-          text: json?.error || "Unable to request verification code.",
+          text: json?.error || `Unable to request verification code (${res.status}).`,
         });
         return;
       }
@@ -72,6 +99,18 @@ export function AuthBox({
 
   async function handleVerifyCode(e: React.FormEvent) {
     e.preventDefault();
+    const cleanEmail = email.trim();
+    const cleanCode = code.replace(/\s+/g, "").trim();
+    const cleanName = displayName.trim();
+
+    if (!/^\d{6}$/.test(cleanCode)) {
+      setNotice({
+        type: "error",
+        text: "Please enter the 6-digit verification code.",
+      });
+      return;
+    }
+
     setBusy(true);
     setNotice({ type: "idle", text: "" });
 
@@ -79,13 +118,17 @@ export function AuthBox({
       const res = await fetch("/api/auth/verify-code", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, code, displayName }),
+        body: JSON.stringify({
+          email: cleanEmail,
+          code: cleanCode,
+          displayName: cleanName,
+        }),
       });
-      const json = await res.json();
+      const json = await res.json().catch(() => null);
       if (!res.ok || !json?.user) {
         setNotice({
           type: "error",
-          text: json?.error || "Verification failed.",
+          text: json?.error || `Verification failed (${res.status}).`,
         });
         return;
       }
@@ -106,6 +149,21 @@ export function AuthBox({
 
   async function handleOwnerLogin(e: React.FormEvent) {
     e.preventDefault();
+    const cleanEmail = (email.trim() || ownerEmailHint).trim();
+    const cleanPasscode = passcode.trim();
+
+    if (!cleanEmail || !cleanPasscode) {
+      setNotice({
+        type: "error",
+        text: "Please enter the site owner email and passcode.",
+      });
+      return;
+    }
+
+    if (!email.trim() && cleanEmail) {
+      setEmail(cleanEmail);
+    }
+
     setBusy(true);
     setNotice({ type: "idle", text: "" });
 
@@ -113,13 +171,13 @@ export function AuthBox({
       const res = await fetch("/api/auth/owner-login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, passcode }),
+        body: JSON.stringify({ email: cleanEmail, passcode: cleanPasscode }),
       });
-      const json = await res.json();
+      const json = await res.json().catch(() => null);
       if (!res.ok || !json?.user) {
         setNotice({
           type: "error",
-          text: json?.error || "Owner sign-in failed.",
+          text: json?.error || `Owner sign-in failed (${res.status}).`,
         });
         return;
       }
@@ -193,47 +251,61 @@ export function AuthBox({
             Website Authentication
           </p>
           <h3 className="font-[family-name:var(--font-serif)] text-2xl font-medium text-[var(--obs-text)]">
-            {tab === "owner"
+            {activeTab === "owner"
               ? "Site Owner Sign-In"
               : "Sign In with Verified Email"}
           </h3>
         </div>
 
-        <div className="flex gap-2">
-          <button
-            type="button"
-            onClick={() => {
-              setTab("reader");
-              setNotice({ type: "idle", text: "" });
-            }}
-            className={`!min-h-[34px] px-3 py-1 text-xs ${
-              tab === "reader" ? "obs-btn-primary" : "obs-btn-secondary"
-            }`}
-          >
-            Reader
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setTab("owner");
-              setEmail(ownerEmailHint);
-              setNotice({ type: "idle", text: "" });
-            }}
-            className={`!min-h-[34px] px-3 py-1 text-xs ${
-              tab === "owner" ? "obs-btn-primary" : "obs-btn-secondary"
-            }`}
-          >
-            Site Owner
-          </button>
-        </div>
+        {mode !== "owner" && (
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setTab("reader");
+                if (
+                  ownerEmailHint &&
+                  email.trim().toLowerCase() === ownerEmailHint.trim().toLowerCase()
+                ) {
+                  setEmail("");
+                }
+                setCode("");
+                setCodeRequested(false);
+                setLocalDemoCode(null);
+                setNotice({ type: "idle", text: "" });
+              }}
+              className={`!min-h-[34px] px-3 py-1 text-xs ${
+                activeTab === "reader" ? "obs-btn-primary" : "obs-btn-secondary"
+              }`}
+            >
+              Reader
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setTab("owner");
+                setEmail(ownerEmailHint);
+                setCode("");
+                setCodeRequested(false);
+                setLocalDemoCode(null);
+                setNotice({ type: "idle", text: "" });
+              }}
+              className={`!min-h-[34px] px-3 py-1 text-xs ${
+                activeTab === "owner" ? "obs-btn-primary" : "obs-btn-secondary"
+              }`}
+            >
+              Site Owner
+            </button>
+          </div>
+        )}
       </div>
 
-      {tab === "reader" ? (
+      {activeTab === "reader" ? (
         !codeRequested ? (
           <form onSubmit={handleRequestCode} className="space-y-3" noValidate>
             {!emailConfigured && (
               <p className="text-xs text-[var(--obs-muted)]">
-                Outbound email provider (<code className="text-[var(--obs-accent)]">RESEND_API_KEY</code>) is not configured locally. Requesting a code will show a one-time local verification code for reader testing.
+                Outbound email (<code className="text-[var(--obs-accent)]">Gmail SMTP</code> or <code className="text-[var(--obs-accent)]">RESEND_API_KEY</code>) is not configured in <code className="text-[var(--obs-accent)]">.env.local</code> yet. Requesting a code will show a one-time local verification code here for reader sign-in.
               </p>
             )}
             <div className="grid gap-3 sm:grid-cols-2">
@@ -325,12 +397,23 @@ export function AuthBox({
               </div>
             </div>
             {localDemoCode && (
-              <p className="obs-glass-pill rounded-xl px-3.5 py-2 text-xs text-[var(--obs-text)]">
-                Local verification code (email unconfigured):{" "}
-                <strong className="font-mono text-sm text-[var(--obs-accent)]">
-                  {localDemoCode}
-                </strong>
-              </p>
+              <div className="obs-glass-pill rounded-xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--obs-text)] border border-[var(--obs-accent)]/40">
+                <div>
+                  <span className="text-[var(--obs-muted)]">
+                    Local verification code (no email sent — email provider not configured):{" "}
+                  </span>
+                  <strong className="font-mono text-base tracking-[0.16em] text-[var(--obs-accent)]">
+                    {localDemoCode}
+                  </strong>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setCode(localDemoCode)}
+                  className="obs-btn-secondary !min-h-[30px] px-2.5 py-1 text-[11px]"
+                >
+                  Use Code
+                </button>
+              </div>
             )}
           </form>
         )
@@ -351,6 +434,8 @@ export function AuthBox({
                 id="auth-owner-email"
                 type="email"
                 required
+                autoComplete="username"
+                placeholder="Enter site owner email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 className="obs-input px-3.5"
@@ -367,6 +452,7 @@ export function AuthBox({
                 id="auth-owner-passcode"
                 type="password"
                 required
+                autoComplete="current-password"
                 value={passcode}
                 onChange={(e) => setPasscode(e.target.value)}
                 placeholder="Enter site owner passcode"

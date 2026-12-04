@@ -3,6 +3,7 @@ import { ArrowRight } from "lucide-react";
 import { authorProfile } from "@/data/author";
 import { AuthorPortrait } from "./AuthorPortrait";
 import { ScrollReveal } from "./ScrollReveal";
+import { ScrollParallax } from "./ScrollParallax";
 
 const creativeJourney = [
   {
@@ -35,43 +36,47 @@ export function AboutSection() {
     >
       {/* Image 2: Subtle Author's Space Backdrop */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0">
-        <img
-          src="/images/backgrounds/02-authors-space.jpg"
-          alt=""
-          loading="lazy"
-          style={{ opacity: "var(--obs-photo-opacity)" }}
-          className="h-full w-full object-cover object-center"
-        />
+        <ScrollParallax speed={22} scale={1.06} className="h-full w-full">
+          <img
+            src="/images/backgrounds/02-authors-space.jpg"
+            alt=""
+            loading="lazy"
+            style={{ opacity: "var(--obs-photo-opacity)" }}
+            className="h-full w-full object-cover object-center"
+          />
+        </ScrollParallax>
         <div
           className="absolute inset-0"
           style={{ background: "var(--obs-scrim-vert)" }}
         />
       </div>
 
-      <ScrollReveal className="relative z-10 mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
+      <div className="relative z-10 mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
         <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
           {/* Portrait Column — Clean Circular Medallion with Subtle Ambient Glow */}
-          <div className="lg:col-span-5">
-            <div className="relative mx-auto max-w-[340px] sm:max-w-[380px]">
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -inset-6 -z-10 rounded-full bg-[radial-gradient(circle_at_50%_46%,rgba(200,174,130,0.18),rgba(124,117,152,0.12)_52%,transparent_74%)] blur-2xl"
-              />
-              <AuthorPortrait />
-              <div className="mt-5 flex items-center justify-center gap-3 text-xs text-[var(--obs-muted)]">
-                <span className="font-medium text-[var(--obs-text)]">
-                  {authorProfile.name}
-                </span>
-                <span className="text-[var(--obs-accent)]" aria-hidden="true">
-                  ·
-                </span>
-                <span>{authorProfile.location}</span>
+          <ScrollReveal variant="scale-in" delay={50} className="lg:col-span-5 min-w-0">
+            <ScrollParallax speed={-14} scale={1}>
+              <div className="relative mx-auto max-w-[340px] sm:max-w-[380px]">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -inset-6 -z-10 rounded-full bg-[radial-gradient(circle_at_50%_46%,rgba(200,174,130,0.18),rgba(124,117,152,0.12)_52%,transparent_74%)] blur-2xl"
+                />
+                <AuthorPortrait />
+                <div className="mt-5 flex items-center justify-center gap-3 text-xs text-[var(--obs-muted)]">
+                  <span className="font-medium text-[var(--obs-text)]">
+                    {authorProfile.name}
+                  </span>
+                  <span className="text-[var(--obs-accent)]" aria-hidden="true">
+                    ·
+                  </span>
+                  <span>{authorProfile.location}</span>
+                </div>
               </div>
-            </div>
-          </div>
+            </ScrollParallax>
+          </ScrollReveal>
 
           {/* Personal Biography & Writing Journey inside Crystal Glass Panel */}
-          <div className="lg:col-span-7">
+          <ScrollReveal variant="fade-right" delay={120} className="lg:col-span-7 min-w-0">
             <div className="obs-glass rounded-[22px] p-7 sm:p-10">
               <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[var(--obs-accent)]">
                 IV · About the Author
@@ -98,21 +103,25 @@ export function AboutSection() {
                   Writing Journey
                 </p>
                 <div className="mt-4 grid gap-4 sm:grid-cols-2">
-                  {creativeJourney.map((step) => (
-                    <div
+                  {creativeJourney.map((step, idx) => (
+                    <ScrollReveal
                       key={step.heading}
-                      className="obs-glass-card rounded-2xl p-4"
+                      variant="fade-up"
+                      delay={idx * 90}
+                      className="h-full"
                     >
-                      <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--obs-accent)]">
-                        {step.label}
-                      </p>
-                      <h3 className="mt-1 font-[family-name:var(--font-serif)] text-xl font-medium text-[var(--obs-text)]">
-                        {step.heading}
-                      </h3>
-                      <p className="mt-1 text-xs leading-relaxed text-[var(--obs-muted)]">
-                        {step.text}
-                      </p>
-                    </div>
+                      <div className="obs-glass-card h-full rounded-2xl p-4">
+                        <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--obs-accent)]">
+                          {step.label}
+                        </p>
+                        <h3 className="mt-1 font-[family-name:var(--font-serif)] text-xl font-medium text-[var(--obs-text)]">
+                          {step.heading}
+                        </h3>
+                        <p className="mt-1 text-xs leading-relaxed text-[var(--obs-muted)]">
+                          {step.text}
+                        </p>
+                      </div>
+                    </ScrollReveal>
                   ))}
                 </div>
               </div>
@@ -133,9 +142,9 @@ export function AboutSection() {
                 </Link>
               </div>
             </div>
-          </div>
+          </ScrollReveal>
         </div>
-      </ScrollReveal>
+      </div>
     </section>
   );
 }

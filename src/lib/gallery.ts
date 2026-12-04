@@ -1,12 +1,15 @@
 import { mkdir, readFile, writeFile, unlink } from "node:fs/promises";
 import path from "node:path";
 
+export type GalleryCategory = "photo" | "quote";
+
 export interface GalleryPhoto {
   id: string;
   filename: string;
   url: string;
   bookTitle: string;
   caption: string;
+  category?: GalleryCategory;
   createdAt: string;
 }
 

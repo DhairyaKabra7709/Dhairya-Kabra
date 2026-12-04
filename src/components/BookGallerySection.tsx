@@ -6,13 +6,14 @@ import {
   ImagePlus,
   Lock,
   Maximize2,
+  Quote,
   Trash2,
   Upload,
   X,
 } from "lucide-react";
 import { books } from "@/data/author";
 import type { PublicSessionUser } from "@/lib/auth";
-import type { GalleryPhoto } from "@/lib/gallery";
+import type { GalleryCategory, GalleryPhoto } from "@/lib/gallery";
 import { AuthBox } from "./AuthBox";
 import { ScrollReveal } from "./ScrollReveal";
 
@@ -33,6 +34,7 @@ export function BookGallerySection() {
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [activeSection, setActiveSection] = useState<"all" | "quotes" | "photos">("all");
   const [activeFilter, setActiveFilter] = useState("All");
 
   const [sessionUser, setSessionUser] = useState<PublicSessionUser | null>(null);
@@ -41,6 +43,7 @@ export function BookGallerySection() {
   const [showOwnerAuth, setShowOwnerAuth] = useState(false);
 
   const [queuedFiles, setQueuedFiles] = useState<QueuedFile[]>([]);
+  const [uploadCategory, setUploadCategory] = useState<GalleryCategory>("photo");
   const [bookChoice, setBookChoice] = useState(
     BOOK_TITLE_OPTIONS[0] ?? "My Idiot"
   );
@@ -178,6 +181,7 @@ export function BookGallerySection() {
       }
       formData.append("bookTitle", resolvedTitle);
       formData.append("caption", caption.trim());
+      formData.append("category", uploadCategory);
 
       const res = await fetch("/api/gallery", {
         method: "POST",
@@ -250,6 +254,108 @@ export function BookGallerySection() {
     return photos.filter((p) => p.bookTitle === activeFilter);
   }, [photos, activeFilter]);
 
+  const quoteItems = useMemo(
+    () => visiblePhotos.filter((p) => p.category === "quote"),
+    [visiblePhotos]
+  );
+
+  const photoItems = useMemo(
+    () => visiblePhotos.filter((p) => p.category !== "quote"),
+    [visiblePhotos]
+  );
+
+  const renderGalleryCard = (item: GalleryPhoto, idx: number) => {
+    const isQuote = item.category === "quote";
+    return (
+      <ScrollReveal
+        key={item.id}
+        variant="scale-in"
+        delay={Math.min((idx % 3) * 85, 220)}
+        className="h-full"
+      >
+        <article className="group obs-glass-card h-full flex flex-col overflow-hidden rounded-[20px] p-3.5">
+          <div
+            className={`relative w-full overflow-hidden rounded-xl border border-[var(--obs-border)] bg-[var(--obs-cover-bg)] ${
+              isQuote ? "aspect-[3/4]" : "aspect-[4/3]"
+            }`}
+          >
+            <button
+              type="button"
+              onClick={() => setLightboxPhoto(item)}
+              aria-label={`Inspect ${isQuote ? "quote" : "photograph"}: ${
+                item.caption || item.bookTitle
+              }`}
+              className="block h-full w-full cursor-pointer text-left"
+            >
+              <img
+                src={item.url}
+                alt={
+                  item.caption
+                    ? `${item.bookTitle} — ${item.caption}`
+                    : `${item.bookTitle} ${isQuote ? "quote" : "book photograph"}`
+                }
+                loading="lazy"
+                className={`h-full w-full transition-transform duration-500 group-hover:scale-[1.03] ${
+                  isQuote ? "object-contain" : "object-cover"
+                }`}
+              />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setLightboxPhoto(item)}
+              aria-label={isQuote ? "View full quote card" : "View full photograph"}
+              className="absolute bottom-2.5 right-2.5 inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/20 bg-black/60 text-white opacity-90 hover:bg-black/80 transition cursor-pointer"
+            >
+              <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          </div>
+
+          <div className="pt-3.5 pb-1 px-1 flex-1 flex flex-col justify-between gap-3">
+            <div>
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <span className="obs-glass-pill rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--obs-accent)] truncate">
+                    {item.bookTitle}
+                  </span>
+                  {isQuote && (
+                    <span className="obs-glass-pill inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium uppercase tracking-[0.12em] text-[var(--obs-muted)] shrink-0">
+                      <Quote className="h-2.5 w-2.5 text-[var(--obs-accent)]" aria-hidden="true" />
+                      Quote
+                    </span>
+                  )}
+                </div>
+                <span className="text-[11px] text-[var(--obs-muted)] shrink-0">
+                  {new Date(item.createdAt).toLocaleDateString()}
+                </span>
+              </div>
+              {item.caption && (
+                <p className="mt-2 text-sm leading-relaxed text-[var(--obs-text)]">
+                  {item.caption}
+                </p>
+              )}
+            </div>
+
+            {isOwner && (
+              <div className="flex justify-end pt-1 border-t border-[var(--obs-border-subtle)]">
+                <button
+                  type="button"
+                  onClick={() => handleDelete(item)}
+                  disabled={deletingId === item.id}
+                  aria-label={`Remove ${item.bookTitle} ${isQuote ? "quote" : "photograph"}`}
+                  className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs text-[var(--obs-muted)] hover:text-rose-400 hover:bg-[var(--obs-surface-hover)] disabled:opacity-45 transition cursor-pointer"
+                >
+                  <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{deletingId === item.id ? "Removing..." : "Remove"}</span>
+                </button>
+              </div>
+            )}
+          </div>
+        </article>
+      </ScrollReveal>
+    );
+  };
+
   return (
     <section
       id="gallery"
@@ -260,9 +366,10 @@ export function BookGallerySection() {
         className="pointer-events-none absolute inset-x-10 top-24 bottom-16 -z-0 rounded-full bg-[radial-gradient(ellipse_60%_50%_at_50%_45%,rgba(124,117,152,0.12),rgba(200,174,130,0.08)_55%,transparent_75%)] blur-2xl"
       />
 
-      <ScrollReveal className="relative z-10 mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
+      <div className="relative z-10 mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
         {/* Gallery Header */}
-        <div className="obs-glass flex flex-col justify-between gap-6 rounded-[22px] p-6 sm:p-9 lg:flex-row lg:items-end">
+        <ScrollReveal variant="blur-up">
+          <div className="obs-glass flex flex-col justify-between gap-6 rounded-[22px] p-6 sm:p-9 lg:flex-row lg:items-end">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[var(--obs-accent)]">
               Book Photography · Curated by the Author
@@ -277,6 +384,36 @@ export function BookGallerySection() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            <div
+              className="flex flex-wrap gap-2"
+              role="tablist"
+              aria-label="Filter gallery by section"
+            >
+              {(
+                [
+                  { key: "all", label: `All (${visiblePhotos.length})` },
+                  { key: "quotes", label: `Quotes (${quoteItems.length})` },
+                  { key: "photos", label: `Photos (${photoItems.length})` },
+                ] as const
+              ).map((sec) => {
+                const selected = activeSection === sec.key;
+                return (
+                  <button
+                    key={sec.key}
+                    type="button"
+                    role="tab"
+                    aria-selected={selected}
+                    onClick={() => setActiveSection(sec.key)}
+                    className={`whitespace-nowrap !min-h-[38px] px-3.5 py-1.5 text-xs uppercase tracking-[0.1em] ${
+                      selected ? "obs-btn-primary" : "obs-btn-secondary"
+                    }`}
+                  >
+                    {sec.label}
+                  </button>
+                );
+              })}
+            </div>
+
             {filterTitles.length > 1 && (
               <div
                 className="flex flex-wrap gap-2"
@@ -315,6 +452,7 @@ export function BookGallerySection() {
             )}
           </div>
         </div>
+        </ScrollReveal>
 
         {/* Owner-Only Sign-In Drawer */}
         {!isOwner && showOwnerAuth && (
@@ -446,6 +584,26 @@ export function BookGallerySection() {
               <div className="lg:col-span-6 space-y-4">
                 <div>
                   <label
+                    htmlFor="gallery-category"
+                    className="block text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--obs-label)] mb-2"
+                  >
+                    Gallery Section
+                  </label>
+                  <select
+                    id="gallery-category"
+                    value={uploadCategory}
+                    onChange={(e) =>
+                      setUploadCategory(e.target.value as GalleryCategory)
+                    }
+                    className="obs-input px-4 py-2.5 cursor-pointer"
+                  >
+                    <option value="photo">Book Photograph</option>
+                    <option value="quote">Book Quote Card</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label
                     htmlFor="gallery-book-title"
                     className="block text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--obs-label)] mb-2"
                   >
@@ -562,102 +720,93 @@ export function BookGallerySection() {
           </form>
         )}
 
-        {/* Uploaded Gallery Grid */}
-        <div className="mt-10">
+        {/* Uploaded Gallery Sections */}
+        <div className="mt-10 space-y-12">
           {loading ? (
             <div className="obs-glass rounded-[20px] p-8 text-center text-sm text-[var(--obs-muted)]">
-              Loading book photography gallery...
-            </div>
-          ) : visiblePhotos.length === 0 ? (
-            <div className="obs-glass rounded-[20px] p-10 text-center">
-              <div className="obs-glass-pill mx-auto mb-3 inline-flex h-12 w-12 items-center justify-center rounded-2xl text-[var(--obs-accent)]">
-                <Camera className="h-5 w-5" aria-hidden="true" />
-              </div>
-              <h3 className="font-[family-name:var(--font-serif)] text-2xl font-medium text-[var(--obs-text)]">
-                No photographs in the gallery yet
-              </h3>
-              <p className="mt-2 mx-auto max-w-md text-sm text-[var(--obs-muted)]">
-                {isOwner
-                  ? "Use the owner upload panel above to add book photographs."
-                  : "Book photographs uploaded by the site owner will appear here."}
-              </p>
+              Loading book gallery...
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {visiblePhotos.map((photo) => (
-                <article
-                  key={photo.id}
-                  className="group obs-glass-card flex flex-col overflow-hidden rounded-[20px] p-3.5"
-                >
-                  <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl border border-[var(--obs-border)] bg-[var(--obs-cover-bg)]">
-                    <button
-                      type="button"
-                      onClick={() => setLightboxPhoto(photo)}
-                      aria-label={`Inspect photograph: ${photo.bookTitle}`}
-                      className="block h-full w-full cursor-pointer text-left"
-                    >
-                      <img
-                        src={photo.url}
-                        alt={
-                          photo.caption
-                            ? `${photo.bookTitle} — ${photo.caption}`
-                            : `${photo.bookTitle} book photograph`
-                        }
-                        loading="lazy"
-                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                      />
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => setLightboxPhoto(photo)}
-                      aria-label="View full photograph"
-                      className="absolute bottom-2.5 right-2.5 inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/20 bg-black/60 text-white opacity-90 hover:bg-black/80 transition cursor-pointer"
-                    >
-                      <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    </button>
-                  </div>
-
-                  <div className="pt-3.5 pb-1 px-1 flex-1 flex flex-col justify-between gap-3">
-                    <div>
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="obs-glass-pill rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--obs-accent)] truncate">
-                          {photo.bookTitle}
-                        </span>
-                        <span className="text-[11px] text-[var(--obs-muted)] shrink-0">
-                          {new Date(photo.createdAt).toLocaleDateString()}
-                        </span>
-                      </div>
-                      {photo.caption && (
-                        <p className="mt-2 text-sm leading-relaxed text-[var(--obs-text)]">
-                          {photo.caption}
+            <>
+              {(activeSection === "all" || activeSection === "quotes") && (
+                <div id="gallery-quotes" className="space-y-6">
+                  <div className="obs-glass flex flex-wrap items-center justify-between gap-3 rounded-[18px] px-5 py-4">
+                    <div className="flex items-center gap-3">
+                      <span className="obs-glass-pill inline-flex h-9 w-9 items-center justify-center rounded-xl text-[var(--obs-accent)]">
+                        <Quote className="h-4 w-4" aria-hidden="true" />
+                      </span>
+                      <div>
+                        <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--obs-accent)]">
+                          Highlighted Lines · My Idiot
                         </p>
-                      )}
-                    </div>
-
-                    {isOwner && (
-                      <div className="flex justify-end pt-1 border-t border-[var(--obs-border-subtle)]">
-                        <button
-                          type="button"
-                          onClick={() => handleDelete(photo)}
-                          disabled={deletingId === photo.id}
-                          aria-label={`Remove ${photo.bookTitle} photograph`}
-                          className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs text-[var(--obs-muted)] hover:text-rose-400 hover:bg-[var(--obs-surface-hover)] disabled:opacity-45 transition cursor-pointer"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span>
-                            {deletingId === photo.id ? "Removing..." : "Remove"}
-                          </span>
-                        </button>
+                        <h3 className="font-[family-name:var(--font-serif)] text-2xl font-medium text-[var(--obs-text)]">
+                          Deep Quotes Collection
+                        </h3>
                       </div>
-                    )}
+                    </div>
+                    <span className="obs-glass-pill rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--obs-muted)]">
+                      {quoteItems.length} Quotes
+                    </span>
                   </div>
-                </article>
-              ))}
-            </div>
+
+                  {quoteItems.length === 0 ? (
+                    <div className="obs-glass rounded-[20px] p-8 text-center text-sm text-[var(--obs-muted)]">
+                      No quote cards match this filter yet.
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                      {quoteItems.map((item, idx) => renderGalleryCard(item, idx))}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {(activeSection === "all" || activeSection === "photos") && (
+                <div id="gallery-photos" className="space-y-6">
+                  <div className="obs-glass flex flex-wrap items-center justify-between gap-3 rounded-[18px] px-5 py-4">
+                    <div className="flex items-center gap-3">
+                      <span className="obs-glass-pill inline-flex h-9 w-9 items-center justify-center rounded-xl text-[var(--obs-accent)]">
+                        <Camera className="h-4 w-4" aria-hidden="true" />
+                      </span>
+                      <div>
+                        <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--obs-accent)]">
+                          Physical Copies &amp; Desk Moments
+                        </p>
+                        <h3 className="font-[family-name:var(--font-serif)] text-2xl font-medium text-[var(--obs-text)]">
+                          Book Photographs
+                        </h3>
+                      </div>
+                    </div>
+                    <span className="obs-glass-pill rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--obs-muted)]">
+                      {photoItems.length} Photos
+                    </span>
+                  </div>
+
+                  {photoItems.length === 0 ? (
+                    <div className="obs-glass rounded-[20px] p-10 text-center">
+                      <div className="obs-glass-pill mx-auto mb-3 inline-flex h-12 w-12 items-center justify-center rounded-2xl text-[var(--obs-accent)]">
+                        <Camera className="h-5 w-5" aria-hidden="true" />
+                      </div>
+                      <h4 className="font-[family-name:var(--font-serif)] text-2xl font-medium text-[var(--obs-text)]">
+                        No book photographs uploaded yet
+                      </h4>
+                      <p className="mt-2 mx-auto max-w-md text-sm text-[var(--obs-muted)]">
+                        {isOwner
+                          ? "Use the owner upload panel above to add book photographs."
+                          : "Book photographs uploaded by the site owner will appear here."}
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                      {photoItems.map((item, idx) => renderGalleryCard(item, idx))}
+                    </div>
+                  )}
+                </div>
+              )}
+            </>
           )}
         </div>
-      </ScrollReveal>
+      </div>
 
       {/* Crystal Glass Lightbox Modal */}
       {lightboxPhoto && (

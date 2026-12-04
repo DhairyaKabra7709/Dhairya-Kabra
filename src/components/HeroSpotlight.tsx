@@ -2,19 +2,23 @@ import Link from "next/link";
 import { ArrowRight, ExternalLink } from "lucide-react";
 import { authorProfile, featuredBook } from "@/data/author";
 import { BookCover } from "./BookCover";
+import { ScrollReveal } from "./ScrollReveal";
+import { ScrollParallax } from "./ScrollParallax";
 
 export function HeroSpotlight() {
   return (
     <section className="relative -mt-[76px] overflow-hidden border-b border-[var(--obs-border-subtle)] bg-[var(--obs-bg)] pt-[96px] text-[var(--obs-text)]">
       {/* Image 1: Homepage — Subtle Atmospheric Writer's World Backdrop */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0">
-        <img
-          src="/images/backgrounds/01-writers-world.jpg"
-          alt=""
-          loading="eager"
-          style={{ opacity: "var(--obs-photo-opacity)" }}
-          className="h-full w-full object-cover object-right"
-        />
+        <ScrollParallax speed={28} scale={1.08} className="h-full w-full">
+          <img
+            src="/images/backgrounds/01-writers-world.jpg"
+            alt=""
+            loading="eager"
+            style={{ opacity: "var(--obs-photo-opacity)" }}
+            className="h-full w-full object-cover object-right"
+          />
+        </ScrollParallax>
         <div
           className="absolute inset-0"
           style={{ background: "var(--obs-scrim-side)" }}
@@ -31,7 +35,7 @@ export function HeroSpotlight() {
       <div className="relative z-10 mx-auto max-w-6xl px-5 sm:px-6 py-16 sm:py-22 lg:px-8 lg:py-26">
         <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-10">
           {/* Left 7 Columns: Crystal Glass Editorial Intro Panel */}
-          <div className="lg:col-span-7">
+          <ScrollReveal variant="fade-up" delay={40} className="lg:col-span-7 min-w-0">
             <div className="obs-glass rounded-[22px] p-7 sm:p-11">
               <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[var(--obs-accent)]">
                 {authorProfile.name} · {authorProfile.location}
@@ -75,10 +79,10 @@ export function HeroSpotlight() {
                 </Link>
               </div>
             </div>
-          </div>
+          </ScrollReveal>
 
           {/* Right 5 Columns: Crystal Glass Featured Book Panel — My Idiot */}
-          <div className="lg:col-span-5">
+          <ScrollReveal variant="scale-in" delay={160} className="lg:col-span-5 min-w-0">
             <div className="obs-glass rounded-[22px] p-6 sm:p-8">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--obs-border-subtle)] pb-3 text-[10px] uppercase tracking-[0.16em]">
                 <span className="font-semibold text-[var(--obs-accent)]">
@@ -138,7 +142,7 @@ export function HeroSpotlight() {
                 </div>
               </div>
             </div>
-          </div>
+          </ScrollReveal>
         </div>
       </div>
     </section>

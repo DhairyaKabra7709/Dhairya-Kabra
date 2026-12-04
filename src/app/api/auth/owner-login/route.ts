@@ -10,10 +10,19 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function POST(request: NextRequest) {
+  let body: { email?: unknown; passcode?: unknown };
   try {
-    const body = await request.json();
+    body = (await request.json()) as { email?: unknown; passcode?: unknown };
+  } catch {
+    return NextResponse.json(
+      { error: "Invalid JSON sign-in payload." },
+      { status: 400 }
+    );
+  }
+
+  try {
     const email = String(body?.email ?? "").trim();
-    const passcode = String(body?.passcode ?? "");
+    const passcode = String(body?.passcode ?? "").trim();
 
     if (!email || !passcode) {
       return NextResponse.json(
@@ -45,10 +54,11 @@ export async function POST(request: NextRequest) {
     });
 
     return response;
-  } catch {
+  } catch (err) {
+    console.error("[owner-login] Unexpected sign-in error:", err);
     return NextResponse.json(
-      { error: "Invalid sign-in request." },
-      { status: 400 }
+      { error: "Unable to complete owner sign-in right now." },
+      { status: 500 }
     );
   }
 }

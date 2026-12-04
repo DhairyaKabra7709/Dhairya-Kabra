@@ -3,6 +3,7 @@ import { ArrowRight } from "lucide-react";
 import { books } from "@/data/author";
 import { BookCover } from "./BookCover";
 import { ScrollReveal } from "./ScrollReveal";
+import { ScrollParallax } from "./ScrollParallax";
 
 export function ComingSoonSection() {
   const upcoming = books.find(
@@ -18,13 +19,15 @@ export function ComingSoonSection() {
     >
       {/* Image 5: Written By Her — Subtle Evening Lamp Atmospheric Backdrop */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0">
-        <img
-          src="/images/backgrounds/05-written-by-her.jpg"
-          alt=""
-          loading="lazy"
-          style={{ opacity: "var(--obs-photo-opacity)" }}
-          className="h-full w-full object-cover object-center"
-        />
+        <ScrollParallax speed={26} scale={1.06} className="h-full w-full">
+          <img
+            src="/images/backgrounds/05-written-by-her.jpg"
+            alt=""
+            loading="lazy"
+            style={{ opacity: "var(--obs-photo-opacity)" }}
+            className="h-full w-full object-cover object-center"
+          />
+        </ScrollParallax>
         <div
           className="absolute inset-0"
           style={{ background: "var(--obs-scrim-vert)" }}
@@ -32,17 +35,19 @@ export function ComingSoonSection() {
         <div className="absolute right-[18%] top-1/2 h-72 w-72 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(200,174,130,0.16),transparent_70%)] blur-2xl" />
       </div>
 
-      <ScrollReveal className="relative z-10 mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
+      <div className="relative z-10 mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
         <div className="obs-glass grid items-center gap-10 rounded-[22px] p-7 sm:p-11 lg:grid-cols-12">
-          <div className="lg:col-span-4">
-            <div className="mx-auto w-48 lg:mx-0 lg:w-full lg:max-w-[230px]">
-              <Link href={`/books/${upcoming.slug}`} className="block">
-                <BookCover book={upcoming} size="lg" />
-              </Link>
-            </div>
-          </div>
+          <ScrollReveal variant="fade-left" delay={60} className="lg:col-span-4 min-w-0">
+            <ScrollParallax speed={-10} scale={1}>
+              <div className="mx-auto w-48 lg:mx-0 lg:w-full lg:max-w-[230px]">
+                <Link href={`/books/${upcoming.slug}`} className="block">
+                  <BookCover book={upcoming} size="lg" />
+                </Link>
+              </div>
+            </ScrollParallax>
+          </ScrollReveal>
 
-          <div className="lg:col-span-8">
+          <ScrollReveal variant="fade-right" delay={140} className="lg:col-span-8 min-w-0">
             <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[var(--obs-accent)]">
               III · Currently Writing
             </p>
@@ -76,9 +81,9 @@ export function ComingSoonSection() {
                 Publication Date &amp; ISBN: Not announced
               </span>
             </div>
-          </div>
+          </ScrollReveal>
         </div>
-      </ScrollReveal>
+      </div>
     </section>
   );
 }

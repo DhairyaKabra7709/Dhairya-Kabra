@@ -7,8 +7,17 @@ export const dynamic = "force-dynamic";
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export async function POST(request: NextRequest) {
+  let body: { email?: unknown; displayName?: unknown };
   try {
-    const body = await request.json();
+    body = (await request.json()) as { email?: unknown; displayName?: unknown };
+  } catch {
+    return NextResponse.json(
+      { error: "Invalid JSON request payload." },
+      { status: 400 }
+    );
+  }
+
+  try {
     const email = String(body?.email ?? "").trim();
     const displayName = String(body?.displayName ?? "").trim();
 
@@ -44,12 +53,13 @@ export async function POST(request: NextRequest) {
       localVerificationCode: result.localVerificationCode,
       message: result.emailSent
         ? "Verification code sent to your email address."
-        : "Outbound email provider (RESEND_API_KEY / EMAIL_FROM_ADDRESS) is not configured locally. Use the one-time local verification code below to complete verified-email reader sign-in.",
+        : "Outbound email provider (Gmail SMTP or RESEND_API_KEY) is not configured in .env.local. Use the one-time local verification code below to complete verified-email reader sign-in.",
     });
-  } catch {
+  } catch (err) {
+    console.error("[request-code] Unexpected error:", err);
     return NextResponse.json(
-      { error: "Invalid request payload." },
-      { status: 400 }
+      { error: "Unable to issue verification code right now." },
+      { status: 500 }
     );
   }
 }

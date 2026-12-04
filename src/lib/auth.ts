@@ -9,6 +9,7 @@ import {
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { NextRequest } from "next/server";
+import nodemailer from "nodemailer";
 import { authorProfile } from "@/data/author";
 
 export type UserRole = "reader" | "owner";
@@ -66,11 +67,60 @@ export function getSiteOwnerEmail(): string {
     .toLowerCase();
 }
 
-export function isEmailConfigured(): boolean {
+interface SmtpConfig {
+  host: string;
+  port: number;
+  secure: boolean;
+  user: string;
+  pass: string;
+  from: string;
+}
+
+function getSmtpConfig(): SmtpConfig | null {
+  const user = (
+    process.env.SMTP_USER ||
+    process.env.GMAIL_USER ||
+    ""
+  ).trim();
+  const rawPass =
+    process.env.SMTP_PASS ||
+    process.env.GMAIL_APP_PASSWORD ||
+    "";
+  const pass = rawPass.replace(/\s+/g, "").trim();
+
+  if (!user || !pass) return null;
+
+  const isGmail =
+    Boolean(process.env.GMAIL_APP_PASSWORD?.trim()) ||
+    user.toLowerCase().endsWith("@gmail.com");
+  const host = (
+    process.env.SMTP_HOST || (isGmail ? "smtp.gmail.com" : "")
+  ).trim();
+  if (!host) return null;
+
+  const port = Number(process.env.SMTP_PORT || (isGmail ? 465 : 587));
+  const secure =
+    process.env.SMTP_SECURE !== undefined
+      ? process.env.SMTP_SECURE.trim().toLowerCase() === "true"
+      : port === 465;
+
+  const from = (
+    process.env.EMAIL_FROM_ADDRESS ||
+    `${authorProfile.name} <${user}>`
+  ).trim();
+
+  return { host, port, secure, user, pass, from };
+}
+
+function isResendConfigured(): boolean {
   return Boolean(
     process.env.RESEND_API_KEY?.trim() &&
       process.env.EMAIL_FROM_ADDRESS?.trim()
   );
+}
+
+export function isEmailConfigured(): boolean {
+  return isResendConfigured() || Boolean(getSmtpConfig());
 }
 
 async function ensureAuthDir() {
@@ -292,34 +342,95 @@ export async function issueEmailVerificationCode(params: {
   await writeJsonArray(CODES_PATH, filtered);
 
   if (configured) {
-    const res = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        from: process.env.EMAIL_FROM_ADDRESS,
-        to: [normalizedEmail],
-        subject: `Your verification code for ${authorProfile.name} Website`,
-        text: `Your one-time verification code is: ${code}\n\nThis code expires in 10 minutes.`,
-      }),
-    });
+    const subject = `Your verification code for ${authorProfile.name} Website`;
+    const text = `Your one-time verification code is: ${code}\n\nThis code expires in 10 minutes.`;
+    const html = `
+      <div style="font-family: Georgia, serif; max-width: 520px; margin: 0 auto; padding: 24px; background: #0d0f15; color: #f4f1eb; border-radius: 16px; border: 1px solid rgba(255,255,255,0.14);">
+        <p style="font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: #c8ae82; margin: 0 0 8px;">${authorProfile.name}</p>
+        <h2 style="margin: 0 0 12px; font-weight: 500; font-size: 22px;">Reader Verification Code</h2>
+        <p style="font-size: 14px; color: #aaaebb; line-height: 1.6; margin: 0 0 18px;">Use this one-time 6-digit code to finish verifying your email address:</p>
+        <div style="font-family: monospace; font-size: 28px; font-weight: 700; letter-spacing: 0.25em; color: #c8ae82; padding: 14px 18px; background: rgba(255,255,255,0.06); border-radius: 12px; text-align: center; margin-bottom: 18px;">${code}</div>
+        <p style="font-size: 12px; color: #aaaebb; margin: 0;">This code expires in 10 minutes. If you did not request it, you can ignore this email.</p>
+      </div>
+    `;
 
-    if (!res.ok) {
+    const smtp = getSmtpConfig();
+    if (smtp) {
+      try {
+        const transporter = nodemailer.createTransport({
+          host: smtp.host,
+          port: smtp.port,
+          secure: smtp.secure,
+          auth: {
+            user: smtp.user,
+            pass: smtp.pass,
+          },
+        });
+        await transporter.sendMail({
+          from: smtp.from,
+          to: normalizedEmail,
+          subject,
+          text,
+          html,
+        });
+        return {
+          ok: true,
+          emailConfigured: true,
+          emailSent: true,
+        };
+      } catch (err) {
+        console.error("[auth] SMTP sendMail error:", err);
+        return {
+          ok: false,
+          emailConfigured: true,
+          emailSent: false,
+          error:
+            "Unable to send verification email via SMTP. Please verify your SMTP/Gmail App Password settings.",
+        };
+      }
+    }
+
+    try {
+      const res = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          from: process.env.EMAIL_FROM_ADDRESS,
+          to: [normalizedEmail],
+          subject,
+          text,
+          html,
+        }),
+      });
+
+      if (!res.ok) {
+        const detail = await res.text().catch(() => "");
+        console.error("[auth] Resend API error:", res.status, detail);
+        return {
+          ok: false,
+          emailConfigured: true,
+          emailSent: false,
+          error: "Unable to send verification email right now. Please try again.",
+        };
+      }
+
+      return {
+        ok: true,
+        emailConfigured: true,
+        emailSent: true,
+      };
+    } catch (err) {
+      console.error("[auth] Resend network error:", err);
       return {
         ok: false,
         emailConfigured: true,
         emailSent: false,
-        error: "Unable to send verification email right now. Please try again.",
+        error: "Unable to reach email service right now. Please try again.",
       };
     }
-
-    return {
-      ok: true,
-      emailConfigured: true,
-      emailSent: true,
-    };
   }
 
   // Honest local fallback ONLY for non-owner reader sign-in when Resend is unconfigured
@@ -418,6 +529,7 @@ export async function verifyOwnerLogin(params: {
   passcode: string;
 }): Promise<{ ok: boolean; user?: AuthUser; error?: string }> {
   const normalizedEmail = params.email.trim().toLowerCase();
+  const cleanPasscode = params.passcode.trim();
   const ownerEmail = getSiteOwnerEmail();
 
   if (!checkRateLimit(ownerAttemptBuckets, "owner-login", 6, 15 * 60 * 1000)) {
@@ -433,7 +545,7 @@ export async function verifyOwnerLogin(params: {
 
   const envPasscode = process.env.SITE_OWNER_PASSCODE?.trim();
   if (envPasscode) {
-    const provided = Buffer.from(params.passcode);
+    const provided = Buffer.from(cleanPasscode);
     const expected = Buffer.from(envPasscode);
     if (
       provided.length !== expected.length ||
@@ -443,7 +555,7 @@ export async function verifyOwnerLogin(params: {
     }
   } else {
     const cred = await ensureLocalOwnerCredential();
-    const derived = scryptSync(params.passcode, cred.salt, 64);
+    const derived = scryptSync(cleanPasscode, cred.salt, 64);
     const stored = Buffer.from(cred.hash, "hex");
     if (derived.length !== stored.length || !timingSafeEqual(derived, stored)) {
       return { ok: false, error: "Invalid site owner passcode." };

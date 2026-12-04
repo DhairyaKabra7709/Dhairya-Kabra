@@ -6,6 +6,7 @@ import { ArrowRight, ExternalLink } from "lucide-react";
 import { books as allBooks } from "@/data/author";
 import { BookCover } from "./BookCover";
 import { ScrollReveal } from "./ScrollReveal";
+import { ScrollParallax } from "./ScrollParallax";
 
 type FilterTab = "All" | "Available" | "Coming Soon" | "Destiny Universe";
 
@@ -53,13 +54,15 @@ export function BooksCatalog({
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 z-0"
           >
-            <img
-              src="/images/backgrounds/03-literary-collection.jpg"
-              alt=""
-              loading="lazy"
-              style={{ opacity: "var(--obs-photo-opacity)" }}
-              className="h-full w-full object-cover object-center"
-            />
+            <ScrollParallax speed={24} scale={1.06} className="h-full w-full">
+              <img
+                src="/images/backgrounds/03-literary-collection.jpg"
+                alt=""
+                loading="lazy"
+                style={{ opacity: "var(--obs-photo-opacity)" }}
+                className="h-full w-full object-cover object-center"
+              />
+            </ScrollParallax>
             <div
               className="absolute inset-0"
               style={{ background: "var(--obs-scrim-side)" }}
@@ -71,7 +74,7 @@ export function BooksCatalog({
           </div>
         )}
 
-        <div className="relative z-10 mx-auto max-w-6xl px-5 sm:px-6 py-12 sm:py-16 lg:px-8">
+        <ScrollReveal variant="blur-up" className="relative z-10 mx-auto max-w-6xl px-5 sm:px-6 py-12 sm:py-16 lg:px-8">
           <div className="obs-glass flex flex-col justify-between gap-6 rounded-[22px] p-6 sm:p-8 lg:flex-row lg:items-end">
             <div>
               <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[var(--obs-accent)]">
@@ -106,26 +109,30 @@ export function BooksCatalog({
               })}
             </div>
           </div>
-        </div>
+        </ScrollReveal>
       </div>
 
       {/* Crystal Glass Book Cards */}
-      <ScrollReveal className="relative mx-auto max-w-6xl px-5 sm:px-6 py-10 sm:py-14 lg:px-8">
+      <div className="relative mx-auto max-w-6xl px-5 sm:px-6 py-10 sm:py-14 lg:px-8">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-10 top-16 bottom-16 -z-10 rounded-full bg-[radial-gradient(ellipse_60%_50%_at_50%_45%,rgba(124,117,152,0.12),rgba(200,174,130,0.08)_55%,transparent_75%)] blur-2xl"
         />
 
         <div className="space-y-6">
-          {visibleBooks.map((book) => {
+          {visibleBooks.map((book, idx) => {
             const isComingSoon =
               book.status === "Coming Soon / Work in Progress";
 
             return (
-              <article
+              <ScrollReveal
                 key={book.slug}
-                className="obs-glass-card grid items-start gap-8 rounded-[20px] p-6 sm:p-8 lg:grid-cols-12 lg:gap-10"
+                variant="fade-up"
+                delay={Math.min(idx * 90, 270)}
               >
+                <article
+                  className="obs-glass-card grid items-start gap-8 rounded-[20px] p-6 sm:p-8 lg:grid-cols-12 lg:gap-10"
+                >
                 <div className="mx-auto w-48 lg:col-span-3 lg:mx-0 lg:w-full lg:max-w-[220px]">
                   <Link
                     href={`/books/${book.slug}`}
@@ -222,11 +229,12 @@ export function BooksCatalog({
                     </Link>
                   </div>
                 </div>
-              </article>
+                </article>
+              </ScrollReveal>
             );
           })}
         </div>
-      </ScrollReveal>
+      </div>
     </section>
   );
 }

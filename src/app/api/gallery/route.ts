@@ -40,6 +40,8 @@ export async function POST(request: NextRequest) {
     const rawFiles = formData.getAll("files");
     const bookTitleRaw = String(formData.get("bookTitle") ?? "").trim();
     const captionRaw = String(formData.get("caption") ?? "").trim();
+    const categoryRaw = String(formData.get("category") ?? "").trim().toLowerCase();
+    const category = categoryRaw === "quote" ? "quote" : "photo";
 
     const files = rawFiles.filter((f): f is File => f instanceof File && f.size > 0);
     if (files.length === 0) {
@@ -92,6 +94,7 @@ export async function POST(request: NextRequest) {
         url: `/api/gallery/${encodeURIComponent(filename)}`,
         bookTitle,
         caption,
+        category,
         createdAt: new Date().toISOString(),
       });
     }

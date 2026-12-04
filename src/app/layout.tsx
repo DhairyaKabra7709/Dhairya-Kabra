@@ -3,7 +3,7 @@ import "./globals.css";
 import { authorProfile } from "@/data/author";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
-import { Analytics } from "@vercel/analytics/next";
+import { ScrollProgressBar } from "@/components/ScrollProgressBar";
 
 export const metadata: Metadata = {
   title: `${authorProfile.name} — Author & Writer | OBSIDIAN — DK Edition`,
@@ -73,12 +73,12 @@ export default function RootLayout({
         >
           Skip to main content
         </a>
+        <ScrollProgressBar />
         <Header />
         <main id="main-content" tabIndex={-1} className="flex-1">
           {children}
         </main>
         <Footer />
-        <Analytics />
       </body>
     </html>
   );

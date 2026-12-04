@@ -46,14 +46,14 @@ export function Header() {
   return (
     <header className="sticky top-3 z-50 px-3 sm:px-6 pointer-events-none">
       <div
-        className={`pointer-events-auto obs-glass-header mx-auto flex max-w-6xl items-center justify-between gap-3 rounded-[20px] px-4 sm:px-6 ${
+        className={`pointer-events-auto obs-glass-header mx-auto flex max-w-6xl items-center justify-between gap-2 sm:gap-3 rounded-[20px] px-3 sm:px-6 ${
           scrolled ? "is-scrolled py-2.5" : "py-3"
         }`}
       >
         {/* Brand Wordmark: Official DK Logo + DK Monogram + Full Author Name */}
         <Link
           href="/"
-          className="group flex items-center gap-2.5 sm:gap-3 min-w-0 shrink-0 focus-visible:outline-[var(--obs-accent)]"
+          className="group flex items-center gap-2 sm:gap-3 min-w-0 lg:shrink-0 focus-visible:outline-[var(--obs-accent)]"
           aria-label={`${authorProfile.name} — Home`}
         >
           <span className="relative h-8 w-8 sm:h-9 sm:w-9 shrink-0 overflow-hidden rounded-full border border-[var(--obs-accent)]/45 bg-[#08090D] shadow-[0_4px_12px_rgba(0,0,0,0.4)]">
