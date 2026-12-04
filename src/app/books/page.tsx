@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { BooksCatalog } from "@/components/BooksCatalog";
+import { BookReviewsSection } from "@/components/BookReviewsSection";
+import { BookGallerySection } from "@/components/BookGallerySection";
 import { BeyondBooksSection } from "@/components/BeyondBooksSection";
 import { authorProfile } from "@/data/author";
 
@@ -51,6 +53,8 @@ export default function BooksPage() {
       </section>
 
       <BooksCatalog showBannerImage={false} />
+      <BookReviewsSection />
+      <BookGallerySection />
       <BeyondBooksSection />
     </>
   );

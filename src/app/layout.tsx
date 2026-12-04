@@ -7,6 +7,10 @@ import { Footer } from "@/components/Footer";
 export const metadata: Metadata = {
   title: `${authorProfile.name} — Author & Writer | OBSIDIAN — DK Edition`,
   description: authorProfile.shortDescription,
+  icons: {
+    icon: "/images/dk-logo.jpg",
+    apple: "/images/dk-logo.jpg",
+  },
 };
 
 const themeInitScript = `

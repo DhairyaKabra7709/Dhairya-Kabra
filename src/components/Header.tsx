@@ -12,6 +12,7 @@ const navItems = [
   { label: "Home", href: "/" },
   { label: "About", href: "/about" },
   { label: "Books", href: "/books" },
+  { label: "Gallery", href: "/#gallery" },
   { label: "Destiny Universe", href: "/destiny-universe" },
   { label: "Currently Writing", href: "/coming-soon" },
   { label: "Contact", href: "/contact" },
@@ -49,20 +50,27 @@ export function Header() {
           scrolled ? "is-scrolled py-2.5" : "py-3"
         }`}
       >
-        {/* Brand Wordmark: DK Monogram + Full Author Name */}
+        {/* Brand Wordmark: Official DK Logo + DK Monogram + Full Author Name */}
         <Link
           href="/"
           className="group flex items-center gap-2.5 sm:gap-3 min-w-0 shrink-0 focus-visible:outline-[var(--obs-accent)]"
           aria-label={`${authorProfile.name} — Home`}
         >
-          <span className="font-[family-name:var(--font-serif)] text-2xl sm:text-[26px] leading-none font-semibold tracking-tight text-[var(--obs-accent)]">
+          <span className="relative h-8 w-8 sm:h-9 sm:w-9 shrink-0 overflow-hidden rounded-full border border-[var(--obs-accent)]/45 bg-[#08090D] shadow-[0_4px_12px_rgba(0,0,0,0.4)]">
+            <img
+              src="/images/dk-logo.jpg"
+              alt="DK monogram emblem"
+              className="h-full w-full object-cover scale-[1.06]"
+            />
+          </span>
+          <span className="font-[family-name:var(--font-serif)] text-xl sm:text-[23px] leading-none font-semibold tracking-tight text-[var(--obs-accent)]">
             {authorProfile.monogram}
           </span>
           <span
             className="h-4 w-px bg-[var(--obs-divider)] shrink-0"
             aria-hidden="true"
           />
-          <span className="font-[family-name:var(--font-serif)] text-[14px] sm:text-[16px] font-medium uppercase tracking-[0.12em] sm:tracking-[0.16em] text-[var(--obs-text)] transition-colors group-hover:text-[var(--obs-accent)] truncate">
+          <span className="font-[family-name:var(--font-serif)] text-[13px] sm:text-[15px] font-medium uppercase tracking-[0.11em] sm:tracking-[0.15em] text-[var(--obs-text)] transition-colors group-hover:text-[var(--obs-accent)] truncate">
             {authorProfile.name}
           </span>
         </Link>
@@ -77,13 +85,15 @@ export function Header() {
               const isActive =
                 item.href === "/"
                   ? pathname === "/"
-                  : pathname.startsWith(item.href);
+                  : item.href.startsWith("/#")
+                    ? false
+                    : pathname.startsWith(item.href);
               return (
                 <Link
                   key={item.href}
                   href={item.href}
                   aria-current={isActive ? "page" : undefined}
-                  className={`relative whitespace-nowrap rounded-xl px-3 py-1.5 text-[12px] font-medium tracking-[0.06em] transition-all ${
+                  className={`relative whitespace-nowrap rounded-xl px-2.5 xl:px-3 py-1.5 text-[11.5px] xl:text-[12px] font-medium tracking-[0.05em] transition-all ${
                     isActive
                       ? "bg-[var(--obs-surface-active)] text-[var(--obs-text)] border border-[var(--obs-border)] shadow-[inset_0_1px_0_var(--obs-highlight-soft)]"
                       : "border border-transparent text-[var(--obs-muted)] hover:bg-[var(--obs-surface-hover)] hover:text-[var(--obs-text)]"
@@ -139,7 +149,9 @@ export function Header() {
               const isActive =
                 item.href === "/"
                   ? pathname === "/"
-                  : pathname.startsWith(item.href);
+                  : item.href.startsWith("/#")
+                    ? false
+                    : pathname.startsWith(item.href);
               return (
                 <Link
                   key={item.href}

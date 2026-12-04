@@ -12,6 +12,13 @@ export function Footer() {
               href="/"
               className="inline-flex items-center gap-3 text-[var(--obs-text)] hover:text-[var(--obs-accent)] transition-colors"
             >
+              <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full border border-[var(--obs-accent)]/45 bg-[#08090D] shadow-[0_6px_16px_rgba(0,0,0,0.4)]">
+                <img
+                  src="/images/dk-logo.jpg"
+                  alt="DK monogram emblem"
+                  className="h-full w-full object-cover scale-[1.06]"
+                />
+              </span>
               <span className="font-[family-name:var(--font-serif)] text-2xl font-semibold text-[var(--obs-accent)]">
                 {authorProfile.monogram}
               </span>
@@ -53,6 +60,11 @@ export function Footer() {
               <li>
                 <Link href="/books" className="hover:text-[var(--obs-accent)] transition-colors">
                   Books
+                </Link>
+              </li>
+              <li>
+                <Link href="/#gallery" className="hover:text-[var(--obs-accent)] transition-colors">
+                  Book Gallery
                 </Link>
               </li>
               <li>

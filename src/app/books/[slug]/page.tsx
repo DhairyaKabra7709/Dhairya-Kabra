@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ExternalLink } from "lucide-react";
 import { authorProfile, books } from "@/data/author";
 import { BookCover } from "@/components/BookCover";
+import { BookReviewsSection } from "@/components/BookReviewsSection";
 
 export function generateStaticParams() {
   return books.map((book) => ({ slug: book.slug }));
@@ -201,6 +202,11 @@ export default async function BookDetailPage({
               )}
             </div>
           </div>
+        </div>
+
+        {/* Website Reader Reviews & External Sharing */}
+        <div className="mt-16">
+          <BookReviewsSection defaultBookSlug={book.slug} />
         </div>
 
         {/* Further Works */}
