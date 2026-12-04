@@ -282,12 +282,17 @@ export function BookGallerySection() {
             <button
               type="button"
               onClick={() => setLightboxPhoto(item)}
+              onContextMenu={(event) => event.preventDefault()}
+              onDragStart={(event) => event.preventDefault()}
+              style={{ WebkitTouchCallout: "none", userSelect: "none" }}
               aria-label={`Inspect ${isQuote ? "quote" : "photograph"}: ${
                 item.caption || item.bookTitle
               }`}
               className="block h-full w-full cursor-pointer text-left"
             >
               <img
+                draggable={false}
+                style={{ pointerEvents: "none", userSelect: "none" }}
                 src={item.url}
                 alt={
                   item.caption
@@ -842,8 +847,15 @@ export function BookGallerySection() {
               </button>
             </div>
 
-            <div className="mt-4 relative flex items-center justify-center overflow-hidden rounded-xl border border-[var(--obs-border)] bg-[var(--obs-cover-bg)] max-h-[68vh]">
+            <div
+              className="mt-4 relative flex items-center justify-center overflow-hidden rounded-xl border border-[var(--obs-border)] bg-[var(--obs-cover-bg)] max-h-[68vh]"
+              onContextMenu={(event) => event.preventDefault()}
+              onDragStart={(event) => event.preventDefault()}
+              style={{ WebkitTouchCallout: "none", userSelect: "none" }}
+            >
               <img
+                draggable={false}
+                style={{ pointerEvents: "none", userSelect: "none" }}
                 src={lightboxPhoto.url}
                 alt={
                   lightboxPhoto.caption
