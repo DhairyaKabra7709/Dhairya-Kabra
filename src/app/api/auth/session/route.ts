@@ -11,7 +11,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function GET(request: NextRequest) {
-  if (!process.env.SITE_OWNER_PASSCODE?.trim()) {
+  if (!process.env.VERCEL && !process.env.SITE_OWNER_PASSCODE?.trim()) {
     await ensureLocalOwnerCredential();
   }
   const user = await getSessionUser(request);
