@@ -131,6 +131,9 @@ async function getSessionSecret(): Promise<string> {
   if (process.env.AUTH_SECRET?.trim()) {
     return process.env.AUTH_SECRET.trim();
   }
+  if (process.env.VERCEL) {
+    throw new Error("AUTH_SECRET must be configured for deployed authentication.");
+  }
   await ensureAuthDir();
   try {
     const existing = (await readFile(SECRET_PATH, "utf8")).trim();
@@ -184,8 +187,24 @@ async function writeJsonArray<T>(filePath: string, data: T[]): Promise<void> {
 }
 
 export async function findUserById(id: string): Promise<AuthUser | null> {
+  const owner = getConfiguredOwner();
+  if (owner && id === owner.id) return owner;
   const users = await readJsonArray<AuthUser>(USERS_PATH);
   return users.find((u) => u.id === id) ?? null;
+}
+
+// The single configured owner does not need a writable user database.
+function getConfiguredOwner(): AuthUser | null {
+  if (!process.env.SITE_OWNER_PASSCODE?.trim()) return null;
+  const email = getSiteOwnerEmail();
+  return {
+    id: `owner-${createHash("sha256").update(email).digest("hex")}`,
+    email,
+    displayName: authorProfile.name,
+    role: "owner",
+    createdAt: "1970-01-01T00:00:00.000Z",
+    updatedAt: "1970-01-01T00:00:00.000Z",
+  };
 }
 
 export async function upsertVerifiedUser(params: {
@@ -553,7 +572,14 @@ export async function verifyOwnerLogin(params: {
     ) {
       return { ok: false, error: "Invalid site owner passcode." };
     }
+    if (process.env.VERCEL && !process.env.AUTH_SECRET?.trim()) {
+      return { ok: false, error: "Owner sign-in is not configured. Set AUTH_SECRET in the hosting environment." };
+    }
+    return { ok: true, user: getConfiguredOwner()! };
   } else {
+    if (process.env.VERCEL) {
+      return { ok: false, error: "Owner sign-in is not configured. Set SITE_OWNER_PASSCODE and AUTH_SECRET in the hosting environment." };
+    }
     const cred = await ensureLocalOwnerCredential();
     const derived = scryptSync(cleanPasscode, cred.salt, 64);
     const stored = Buffer.from(cred.hash, "hex");
