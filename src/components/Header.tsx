@@ -58,7 +58,7 @@ export function Header() {
         >
           <span className="relative h-8 w-8 sm:h-9 sm:w-9 shrink-0 overflow-hidden rounded-full border border-[var(--obs-accent)]/45 bg-[#08090D] shadow-[0_4px_12px_rgba(0,0,0,0.4)]">
             <img
-              src="/images/dk-logo.jpg"
+              src="/logo.png"
               alt="DK monogram emblem"
               className="h-full w-full object-cover scale-[1.06]"
             />

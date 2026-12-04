@@ -14,7 +14,7 @@ export function Footer() {
             >
               <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full border border-[var(--obs-accent)]/45 bg-[#08090D] shadow-[0_6px_16px_rgba(0,0,0,0.4)]">
                 <img
-                  src="/images/dk-logo.jpg"
+                  src="/logo.png"
                   alt="DK monogram emblem"
                   className="h-full w-full object-cover scale-[1.06]"
                 />
