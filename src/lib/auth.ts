@@ -11,6 +11,7 @@ import path from "node:path";
 import type { NextRequest } from "next/server";
 import nodemailer from "nodemailer";
 import { authorProfile } from "@/data/author";
+import { usesRemoteAuthStore, readRemoteUser, upsertRemoteUser, allowRemoteCodeRequest, saveRemoteCode, consumeRemoteCode } from "./auth-store";
 
 export type UserRole = "reader" | "owner";
 
@@ -189,6 +190,7 @@ async function writeJsonArray<T>(filePath: string, data: T[]): Promise<void> {
 export async function findUserById(id: string): Promise<AuthUser | null> {
   const owner = getConfiguredOwner();
   if (owner && id === owner.id) return owner;
+  if (usesRemoteAuthStore()) return readRemoteUser(id);
   const users = await readJsonArray<AuthUser>(USERS_PATH);
   return users.find((u) => u.id === id) ?? null;
 }
@@ -212,6 +214,7 @@ export async function upsertVerifiedUser(params: {
   displayName: string;
   role: UserRole;
 }): Promise<AuthUser> {
+  if (usesRemoteAuthStore()) return upsertRemoteUser(params);
   const normalizedEmail = params.email.trim().toLowerCase();
   const cleanName = params.displayName.trim().slice(0, 60);
   const users = await readJsonArray<AuthUser>(USERS_PATH);
@@ -342,7 +345,10 @@ export async function issueEmailVerificationCode(params: {
     };
   }
 
-  if (!checkRateLimit(codeRequestBuckets, normalizedEmail, 5, 15 * 60 * 1000)) {
+  const allowed = usesRemoteAuthStore()
+    ? await allowRemoteCodeRequest(normalizedEmail)
+    : checkRateLimit(codeRequestBuckets, normalizedEmail, 5, 15 * 60 * 1000);
+  if (!allowed) {
     return {
       ok: false,
       emailConfigured: configured,
@@ -362,12 +368,16 @@ export async function issueEmailVerificationCode(params: {
     requestedAt: now,
   };
 
-  const existing = await readJsonArray<VerificationCodeRecord>(CODES_PATH);
-  const filtered = existing.filter(
-    (c) => c.email !== normalizedEmail && c.expiresAt > now
-  );
-  filtered.push(record);
-  await writeJsonArray(CODES_PATH, filtered);
+  if (usesRemoteAuthStore()) {
+    await saveRemoteCode(record);
+  } else {
+    const existing = await readJsonArray<VerificationCodeRecord>(CODES_PATH);
+    const filtered = existing.filter(
+      (c) => c.email !== normalizedEmail && c.expiresAt > now
+    );
+    filtered.push(record);
+    await writeJsonArray(CODES_PATH, filtered);
+  }
 
   if (configured) {
     const subject = `Your verification code for ${authorProfile.name} Website`;
@@ -478,6 +488,18 @@ export async function verifyEmailCode(params: {
   const normalizedEmail = params.email.trim().toLowerCase();
   const cleanCode = params.code.trim();
   const now = Date.now();
+
+  if (usesRemoteAuthStore()) {
+    if (!/^\d{6}$/.test(cleanCode)) return { ok: false, error: "Enter a six-digit verification code." };
+    const result = await consumeRemoteCode(normalizedEmail, hashCode(normalizedEmail, cleanCode));
+    if (!result.ok) return { ok: false, error: result.error };
+    const user = await upsertVerifiedUser({
+      email: normalizedEmail,
+      displayName: params.displayName?.trim() || result.displayName || "Reader",
+      role: normalizedEmail === getSiteOwnerEmail() ? "owner" : "reader",
+    });
+    return { ok: true, user };
+  }
 
   const records = await readJsonArray<VerificationCodeRecord>(CODES_PATH);
   const idx = records.findIndex((r) => r.email === normalizedEmail);
