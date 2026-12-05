@@ -99,6 +99,19 @@ export function BookReviewsSection({ defaultBookSlug }: { defaultBookSlug?: stri
     finally { setModerating(null); }
   }
 
+  async function removeReview(review: OwnerReview) {
+    if (!window.confirm(`Delete the review "${review.title}" by ${review.displayName}? This cannot be undone.`)) return;
+    setModerating(review.id); setOwnerNotice("");
+    try {
+      const response = await fetch(`/api/reviews/${encodeURIComponent(review.id)}`, { method: "DELETE" });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Unable to delete review.");
+      setOwnerNotice("Review deleted.");
+      await loadReviews();
+    } catch (error) { setOwnerNotice(error instanceof Error ? error.message : "Unable to delete review."); }
+    finally { setModerating(null); }
+  }
+
   function reviewCard(review: PublicBookReview) {
     return <article key={review.id} className="obs-glass-card rounded-2xl p-5 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2"><span className="font-semibold">{review.displayName}</span><Stars rating={review.rating} /></div>
@@ -129,8 +142,8 @@ export function BookReviewsSection({ defaultBookSlug }: { defaultBookSlug?: stri
           <button className="obs-btn-primary px-6 py-3" disabled={busy} type="submit">{busy ? "Submitting..." : "Submit review"}</button>
         </form>
         <div className="obs-glass rounded-[22px] p-6 sm:p-8 space-y-4">
-          <h3 className="font-[family-name:var(--font-serif)] text-3xl">Selected positive reviews</h3>
-          <p className="text-sm text-[var(--obs-muted)]">3 stars and above · {books.find((book) => book.slug === bookId)?.title}. This selection does not represent all submitted feedback.</p>
+          <h3 className="font-[family-name:var(--font-serif)] text-3xl">Reader reviews</h3>
+          <p className="text-sm text-[var(--obs-muted)]">Showing ratings of 3 stars and above · {books.find((book) => book.slug === bookId)?.title}</p>
           {loadError ? <p role="alert">{loadError}</p> : loading ? <p>Loading reviews...</p> : data.reviews.length ? data.reviews.map(reviewCard) : <p className="text-sm text-[var(--obs-muted)]">No featured reviews for this book yet.</p>}
         </div>
       </div>
@@ -146,7 +159,7 @@ export function BookReviewsSection({ defaultBookSlug }: { defaultBookSlug?: stri
             <p className="text-xs text-[var(--obs-accent)]">{books.find((book) => book.slug === review.bookId)?.title} · {review.rating >= 3 && review.moderationStatus === "published" ? "Public showcase" : "Owner only"} · {review.moderationStatus}</p>
             {reviewCard(review)}
             {review.moderationReason && <p className="text-xs">{review.moderationReason}</p>}
-            <div className="flex flex-wrap gap-2"><button type="button" disabled={moderating === review.id} className="obs-btn-secondary px-3 py-2 text-xs" onClick={() => moderate(review.id, "published")}>{review.rating >= 3 ? "Show in public showcase" : "Mark reviewed (stays private)"}</button><button type="button" disabled={moderating === review.id} className="obs-btn-secondary px-3 py-2 text-xs" onClick={() => moderate(review.id, "rejected")}>Keep private</button></div>
+            <div className="flex flex-wrap gap-2"><button type="button" disabled={moderating === review.id} className="obs-btn-secondary px-3 py-2 text-xs" onClick={() => moderate(review.id, "published")}>{review.rating >= 3 ? "Show in public showcase" : "Mark reviewed (stays private)"}</button><button type="button" disabled={moderating === review.id} className="obs-btn-secondary px-3 py-2 text-xs" onClick={() => moderate(review.id, "rejected")}>Keep private</button><button type="button" disabled={moderating === review.id} className="obs-btn-secondary px-3 py-2 text-xs text-red-400" onClick={() => removeReview(review)}>Delete review</button></div>
           </div>)}
           {!data.ownerReviews.length && <p>No reviews have been received yet.</p>}
         </div>}
