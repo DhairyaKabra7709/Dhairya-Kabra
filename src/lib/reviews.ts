@@ -1,7 +1,8 @@
-import { randomBytes } from "node:crypto";
+import { createHmac, randomBytes } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { books } from "@/data/author";
+import { authRedis, usesRemoteAuthStore } from "./auth-store";
 
 export type ModerationStatus = "pending" | "published" | "rejected";
 
@@ -42,6 +43,10 @@ async function ensureReviewsDir() {
 }
 
 export async function readAllReviews(): Promise<BookReview[]> {
+  if (usesRemoteAuthStore()) {
+    const values = await authRedis<string[]>(["HVALS", "dk:reviews"]);
+    return values.map((raw) => JSON.parse(raw) as BookReview);
+  }
   await ensureReviewsDir();
   try {
     const raw = await readFile(REVIEWS_PATH, "utf8");
@@ -52,16 +57,47 @@ export async function readAllReviews(): Promise<BookReview[]> {
   }
 }
 
-export async function writeAllReviews(reviews: BookReview[]): Promise<void> {
+async function writeAllReviews(reviews: BookReview[]): Promise<void> {
   await ensureReviewsDir();
   await writeFile(REVIEWS_PATH, JSON.stringify(reviews, null, 2), "utf8");
+}
+
+export async function saveReview(review: BookReview): Promise<void> {
+  if (usesRemoteAuthStore()) {
+    await authRedis(["HSET", "dk:reviews", review.id, JSON.stringify(review)]);
+    return;
+  }
+  const reviews = await readAllReviews();
+  await writeAllReviews([review, ...reviews.filter((item) => item.id !== review.id)]);
+}
+
+export async function deleteReview(id: string): Promise<void> {
+  if (usesRemoteAuthStore()) {
+    await authRedis(["HDEL", "dk:reviews", id]);
+    return;
+  }
+  await writeAllReviews((await readAllReviews()).filter((item) => item.id !== id));
+}
+
+export function isFeaturedReview(review: BookReview): boolean {
+  return review.moderationStatus === "published" && review.rating >= 3;
+}
+
+export function reviewRequestKey(ip: string): string {
+  const secret = process.env.AUTH_SECRET;
+  if (!secret && process.env.VERCEL) throw new Error("AUTH_SECRET is required.");
+  return createHmac("sha256", secret || "local-development").update(ip).digest("hex");
 }
 
 export function isValidBookId(bookId: string): boolean {
   return books.some((b) => b.slug === bookId);
 }
 
-export function checkReviewRateLimit(userId: string): boolean {
+export async function checkReviewRateLimit(userId: string): Promise<boolean> {
+  if (usesRemoteAuthStore()) {
+    const script = `local count = redis.call('INCR', KEYS[1]); if count == 1 then redis.call('EXPIRE', KEYS[1], 600) end; return count`;
+    return await authRedis<number>(["EVAL", script, 1, `dk:reviews:rate:${userId}`]) <= 6;
+  }
   const now = Date.now();
   const windowMs = 10 * 60 * 1000;
   const recent = (reviewRateMap.get(userId) ?? []).filter(

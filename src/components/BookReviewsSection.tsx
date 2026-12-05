@@ -1,907 +1,156 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
-import {
-  Check,
-  Copy,
-  ExternalLink,
-  Pencil,
-  ShieldAlert,
-  Star,
-  Trash2,
-} from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { Star } from "lucide-react";
 import { books } from "@/data/author";
 import type { PublicSessionUser } from "@/lib/auth";
 import type { PublicBookReview } from "@/lib/reviews";
 import { AuthBox } from "./AuthBox";
-import { ScrollReveal } from "./ScrollReveal";
 
-interface ReviewsPayload {
-  bookId: string | null;
-  averageRating: number | null;
-  reviewCount: number;
-  reviews: PublicBookReview[];
-  myReviews: PublicBookReview[];
-  moderationQueue: PublicBookReview[];
+type OwnerReview = PublicBookReview & { moderationReason?: string };
+interface ReviewsPayload { reviews: PublicBookReview[]; ownerReviews: OwnerReview[] }
+
+function Stars({ rating }: { rating: number }) {
+  return <span className="inline-flex gap-0.5" aria-label={`${rating} out of 5 stars`}>
+    {[1, 2, 3, 4, 5].map((value) => <Star key={value} aria-hidden="true" className={`h-4 w-4 ${value <= rating ? "fill-[var(--obs-accent)] text-[var(--obs-accent)]" : "text-[var(--obs-muted)]"}`} />)}
+  </span>;
 }
 
-function StarDisplay({ rating }: { rating: number }) {
-  return (
-    <span
-      className="inline-flex items-center gap-0.5"
-      aria-label={`${rating} out of 5 stars`}
-    >
-      {[1, 2, 3, 4, 5].map((value) => (
-        <Star
-          key={value}
-          className={`h-4 w-4 ${
-            value <= rating
-              ? "fill-[var(--obs-accent)] text-[var(--obs-accent)]"
-              : "text-[var(--obs-muted)]/40"
-          }`}
-          aria-hidden="true"
-        />
-      ))}
-    </span>
-  );
-}
-
-export function BookReviewsSection({
-  defaultBookSlug,
-}: {
-  defaultBookSlug?: string;
-}) {
-  const [selectedBookSlug, setSelectedBookSlug] = useState<string>(
-    defaultBookSlug && books.some((b) => b.slug === defaultBookSlug)
-      ? defaultBookSlug
-      : books[0]?.slug ?? "my-idiot"
-  );
-
-  const [sessionUser, setSessionUser] = useState<PublicSessionUser | null>(null);
-  const [emailConfigured, setEmailConfigured] = useState(false);
-  const [ownerEmailHint, setOwnerEmailHint] = useState("");
-
-  const [data, setData] = useState<ReviewsPayload>({
-    bookId: selectedBookSlug,
-    averageRating: null,
-    reviewCount: 0,
-    reviews: [],
-    myReviews: [],
-    moderationQueue: [],
-  });
-  const [loadingReviews, setLoadingReviews] = useState(true);
-
-  // Review Form State — NO default star selection
+export function BookReviewsSection({ defaultBookSlug }: { defaultBookSlug?: string }) {
+  const [bookId, setBookId] = useState(defaultBookSlug || books[0]?.slug || "my-idiot");
+  const [displayName, setDisplayName] = useState("");
   const [rating, setRating] = useState<number | null>(null);
   const [title, setTitle] = useState("");
   const [reviewText, setReviewText] = useState("");
   const [consent, setConsent] = useState(false);
   const [websiteHp, setWebsiteHp] = useState("");
-  const [submitting, setSubmitting] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState<{ text: string; error: boolean } | null>(null);
+  const [user, setUser] = useState<PublicSessionUser | null>(null);
+  const [ownerEmail, setOwnerEmail] = useState("");
+  const [showOwnerLogin, setShowOwnerLogin] = useState(false);
+  const [ownerFilter, setOwnerFilter] = useState("all");
+  const [data, setData] = useState<ReviewsPayload>({ reviews: [], ownerReviews: [] });
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
+  const [ownerNotice, setOwnerNotice] = useState("");
+  const [moderating, setModerating] = useState<string | null>(null);
 
-  const [submitResult, setSubmitResult] = useState<{
-    type: "idle" | "published" | "pending" | "error";
-    message: string;
-    submittedReview?: {
-      bookId: string;
-      rating: number;
-      title: string;
-      reviewText: string;
-    };
-  }>({ type: "idle", message: "" });
-
-  const [copiedExternal, setCopiedExternal] = useState(false);
-
-  // Edit Review State
-  const [editingId, setEditingId] = useState<string | null>(null);
-  const [editRating, setEditRating] = useState<number>(5);
-  const [editTitle, setEditTitle] = useState("");
-  const [editText, setEditText] = useState("");
-  const [editBusy, setEditBusy] = useState(false);
-
-  const selectedBook = useMemo(
-    () => books.find((b) => b.slug === selectedBookSlug) ?? books[0],
-    [selectedBookSlug]
-  );
-
-  // External review platforms strictly from configured book links
-  const externalDestinations = useMemo(() => {
-    const links = selectedBook?.purchaseLinks ?? [];
-    return links
-      .filter(
-        (l) =>
-          l.label.includes("Amazon") ||
-          l.label.includes("Flipkart") ||
-          l.label.includes("Google")
-      )
-      .map((l) => ({
-        label: l.label,
-        url: l.url,
-      }));
-  }, [selectedBook]);
+  const loadReviews = useCallback(async () => {
+    setLoading(true);
+    try {
+      const response = await fetch(`/api/reviews?bookId=${encodeURIComponent(bookId)}`, { cache: "no-store" });
+      if (!response.ok) throw new Error("Reviews are temporarily unavailable. Please try again.");
+      setData(await response.json());
+      setLoadError("");
+    } catch (error) {
+      setLoadError(error instanceof Error ? error.message : "Unable to load reviews.");
+    } finally { setLoading(false); }
+  }, [bookId]);
 
   const loadSession = useCallback(async () => {
     try {
-      const res = await fetch("/api/auth/session", { cache: "no-store" });
-      if (!res.ok) return;
-      const json = await res.json();
-      setSessionUser(json?.user ?? null);
-      setEmailConfigured(Boolean(json?.emailConfigured));
-      setOwnerEmailHint(String(json?.ownerEmail ?? ""));
-    } catch {
-      // Ignore network hiccup
-    }
+      const response = await fetch("/api/auth/session", { cache: "no-store" });
+      if (!response.ok) return;
+      const session = await response.json();
+      setUser(session.user ?? null);
+      setOwnerEmail(session.ownerEmail ?? "");
+    } catch { /* Public reviews do not require a session. */ }
   }, []);
 
-  const loadReviews = useCallback(async (slug: string) => {
-    setLoadingReviews(true);
-    try {
-      const res = await fetch(
-        `/api/reviews?bookId=${encodeURIComponent(slug)}`,
-        { cache: "no-store" }
-      );
-      if (!res.ok) return;
-      const json = (await res.json()) as ReviewsPayload;
-      setData(json);
-    } catch {
-      // Ignore transient network error
-    } finally {
-      setLoadingReviews(false);
-    }
-  }, []);
-
+  useEffect(() => { loadSession(); loadReviews(); }, [loadSession, loadReviews]);
   useEffect(() => {
-    loadSession();
-    const onAuthChanged = () => {
-      loadSession();
-      loadReviews(selectedBookSlug);
-    };
-    window.addEventListener("dk-auth-changed", onAuthChanged);
-    return () => window.removeEventListener("dk-auth-changed", onAuthChanged);
-  }, [loadSession, loadReviews, selectedBookSlug]);
+    const changed = () => { loadSession(); loadReviews(); };
+    window.addEventListener("dk-auth-changed", changed);
+    return () => window.removeEventListener("dk-auth-changed", changed);
+  }, [loadSession, loadReviews]);
 
-  useEffect(() => {
-    loadReviews(selectedBookSlug);
-  }, [selectedBookSlug, loadReviews]);
-
-  async function handleSubmitReview(e: React.FormEvent) {
-    e.preventDefault();
-
-    if (!sessionUser) {
-      setSubmitResult({
-        type: "error",
-        message: "Please sign in above before submitting your website review.",
-      });
-      return;
-    }
-
-    if (rating === null || rating < 1 || rating > 5) {
-      setSubmitResult({
-        type: "error",
-        message: "Please select a rating from 1 to 5 stars.",
-      });
-      return;
-    }
-
-    if (title.trim().length < 3) {
-      setSubmitResult({
-        type: "error",
-        message: "Please enter a review title (at least 3 characters).",
-      });
-      return;
-    }
-
-    if (reviewText.trim().length < 15) {
-      setSubmitResult({
-        type: "error",
-        message: "Please write at least 15 characters for your review.",
-      });
-      return;
-    }
-
-    if (!consent) {
-      setSubmitResult({
-        type: "error",
-        message:
-          "Please check the consent box to publish your rating and review with your display name.",
-      });
-      return;
-    }
-
-    setSubmitting(true);
-    setSubmitResult({ type: "idle", message: "" });
-
+  async function submit(event: React.FormEvent) {
+    event.preventDefault();
+    if (!rating) { setNotice({ text: "Please choose a rating from 1 to 5 stars.", error: true }); return; }
+    setBusy(true); setNotice(null);
     try {
-      const res = await fetch("/api/reviews", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          bookId: selectedBookSlug,
-          rating,
-          title: title.trim(),
-          reviewText: reviewText.trim(),
-          consent,
-          websiteHp,
-        }),
+      const response = await fetch("/api/reviews", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ bookId, displayName, rating, title, reviewText, consent, websiteHp }),
       });
-      const json = await res.json();
-
-      if (!res.ok) {
-        setSubmitResult({
-          type: "error",
-          message:
-            json?.message || json?.error || "Could not submit your review.",
-        });
-        return;
-      }
-
-      const status: "published" | "pending" =
-        json?.moderationStatus === "pending" ? "pending" : "published";
-
-      const snapshot = {
-        bookId: selectedBookSlug,
-        rating,
-        title: title.trim(),
-        reviewText: reviewText.trim(),
-      };
-
-      setSubmitResult({
-        type: status,
-        message:
-          json?.message ||
-          (status === "pending"
-            ? "Your review is awaiting approval"
-            : "Your review is published"),
-        submittedReview: snapshot,
-      });
-
-      setRating(null);
-      setTitle("");
-      setReviewText("");
-      setConsent(false);
-      await loadReviews(selectedBookSlug);
-    } catch {
-      setSubmitResult({
-        type: "error",
-        message: "Network error submitting website review.",
-      });
-    } finally {
-      setSubmitting(false);
-    }
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Unable to submit review.");
+      setNotice({ text: result.message, error: false });
+      setRating(null); setTitle(""); setReviewText(""); setConsent(false);
+      await loadReviews();
+    } catch (error) {
+      setNotice({ text: error instanceof Error ? error.message : "Unable to submit review.", error: true });
+    } finally { setBusy(false); }
   }
 
-  async function handleCopyExternalReview() {
-    const src = submitResult.submittedReview;
-    if (!src) return;
-    const textToCopy = `${src.title}\n\n${src.reviewText}`;
+  async function moderate(id: string, action: "published" | "rejected") {
+    setModerating(id); setOwnerNotice("");
     try {
-      await navigator.clipboard.writeText(textToCopy);
-      setCopiedExternal(true);
-      setTimeout(() => setCopiedExternal(false), 2200);
-    } catch {
-      setCopiedExternal(false);
-    }
-  }
-
-  async function handleSaveEdit(reviewId: string) {
-    setEditBusy(true);
-    try {
-      const res = await fetch(`/api/reviews/${encodeURIComponent(reviewId)}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          rating: editRating,
-          title: editTitle.trim(),
-          reviewText: editText.trim(),
-        }),
+      const response = await fetch(`/api/reviews/${encodeURIComponent(id)}`, {
+        method: "PATCH", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ moderationAction: action }),
       });
-      if (res.ok) {
-        setEditingId(null);
-        await loadReviews(selectedBookSlug);
-      }
-    } finally {
-      setEditBusy(false);
-    }
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Unable to update review.");
+      setOwnerNotice(result.message);
+      await loadReviews();
+    } catch (error) { setOwnerNotice(error instanceof Error ? error.message : "Unable to update review."); }
+    finally { setModerating(null); }
   }
 
-  async function handleDeleteReview(reviewId: string) {
-    const res = await fetch(`/api/reviews/${encodeURIComponent(reviewId)}`, {
-      method: "DELETE",
-    });
-    if (res.ok) {
-      await loadReviews(selectedBookSlug);
-    }
+  function reviewCard(review: PublicBookReview) {
+    return <article key={review.id} className="obs-glass-card rounded-2xl p-5 space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2"><span className="font-semibold">{review.displayName}</span><Stars rating={review.rating} /></div>
+      <h4 className="font-[family-name:var(--font-serif)] text-xl">{review.title}</h4>
+      <p className="whitespace-pre-line break-words text-sm leading-relaxed text-[var(--obs-muted)]">{review.reviewText}</p>
+      <p className="text-xs text-[var(--obs-muted)]">{new Date(review.createdAt).toLocaleDateString()}</p>
+    </article>;
   }
 
-  async function handleModerate(
-    reviewId: string,
-    action: "published" | "rejected"
-  ) {
-    const res = await fetch(`/api/reviews/${encodeURIComponent(reviewId)}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ moderationAction: action }),
-    });
-    if (res.ok) {
-      await loadReviews(selectedBookSlug);
-    }
-  }
-
-  return (
-    <section
-      id="rate-review"
-      className="relative border-t border-[var(--obs-border-subtle)] bg-[var(--obs-bg)] py-16 text-[var(--obs-text)] sm:py-20"
-    >
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-12 top-20 h-72 -z-0 rounded-full bg-[radial-gradient(ellipse_60%_50%_at_50%_50%,rgba(124,117,152,0.12),rgba(200,174,130,0.08)_55%,transparent_75%)] blur-2xl"
-      />
-
-      <ScrollReveal className="relative z-10 mx-auto max-w-6xl px-5 sm:px-6 lg:px-8 space-y-10">
-        {/* Section Heading + Website Rating Summary */}
-        <div className="obs-glass flex flex-col justify-between gap-6 rounded-[22px] p-6 sm:p-9 lg:flex-row lg:items-end">
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[var(--obs-accent)]">
-              Rate &amp; Review a Book
-            </p>
-            <h2 className="mt-2 font-[family-name:var(--font-serif)] text-4xl font-medium tracking-tight text-[var(--obs-text)] sm:text-5xl">
-              Reader reviews on this website
-            </h2>
-            <p className="mt-2 max-w-2xl text-sm leading-[1.8] text-[var(--obs-muted)]">
-              Share your honest reading experience on this website under your
-              public display name, then optionally copy your review to post on
-              official store listings.
-            </p>
-          </div>
-
-          <div className="obs-raised shrink-0 rounded-2xl px-5 py-4">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--obs-accent)]">
-              Website Average · {selectedBook?.title}
-            </p>
-            {data.averageRating !== null ? (
-              <div className="mt-1.5 flex items-center gap-3">
-                <span className="font-[family-name:var(--font-serif)] text-3xl font-semibold text-[var(--obs-text)]">
-                  {data.averageRating.toFixed(1)}
-                </span>
-                <div>
-                  <StarDisplay rating={Math.round(data.averageRating)} />
-                  <p className="text-xs text-[var(--obs-muted)]">
-                    Based on {data.reviewCount} published website review
-                    {data.reviewCount === 1 ? "" : "s"}
-                  </p>
-                </div>
-              </div>
-            ) : (
-              <p className="mt-1.5 text-sm text-[var(--obs-muted)]">
-                No published website reviews yet
-              </p>
-            )}
-          </div>
+  return <section id="rate-review" className="border-t border-[var(--obs-border-subtle)] bg-[var(--obs-bg)] py-16 text-[var(--obs-text)]">
+    <div className="mx-auto max-w-6xl px-5 space-y-8">
+      <header className="obs-glass rounded-[22px] p-6 sm:p-8">
+        <p className="text-xs uppercase tracking-[0.2em] text-[var(--obs-accent)]">Reader feedback</p>
+        <h2 className="mt-2 font-[family-name:var(--font-serif)] text-4xl">Share your reading experience</h2>
+        <p className="mt-3 max-w-3xl text-sm leading-relaxed text-[var(--obs-muted)]">All ratings from 1 to 5 stars are welcome. The site owner can read every submission. The public showcase contains selected positive reviews rated 3 stars and above; lower ratings remain private to the owner. Reviews are submitted without email verification.</p>
+      </header>
+      <div className="grid items-start gap-8 lg:grid-cols-2">
+        <form onSubmit={submit} className="obs-glass rounded-[22px] p-6 sm:p-8 space-y-5">
+          <h3 className="font-[family-name:var(--font-serif)] text-3xl">Write a review</h3>
+          <div><label htmlFor="review-display-name" className="mb-2 block text-sm">Display name</label><input id="review-display-name" className="obs-input px-4 py-3" required minLength={2} maxLength={60} value={displayName} onChange={(e) => setDisplayName(e.target.value)} autoComplete="nickname" /></div>
+          <div><label htmlFor="review-book-select" className="mb-2 block text-sm">Book</label><select id="review-book-select" className="obs-input px-4 py-3" value={bookId} onChange={(e) => setBookId(e.target.value)}>{books.map((book) => <option key={book.slug} value={book.slug}>{book.title}</option>)}</select></div>
+          <fieldset><legend className="mb-2 text-sm">Rating (1–5 stars)</legend><div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Rating (1–5 stars)">{[1,2,3,4,5].map((value) => <button key={value} type="button" role="radio" aria-checked={rating === value} aria-label={`${value} star${value === 1 ? "" : "s"}`} onClick={() => setRating(value)} className={`inline-flex items-center gap-1 rounded-xl border px-3 py-2 ${rating === value ? "border-[var(--obs-accent)] bg-[var(--obs-badge-accent-bg)]" : "border-[var(--obs-border)]"}`}><Star aria-hidden="true" className={`h-4 w-4 ${rating !== null && value <= rating ? "fill-[var(--obs-accent)] text-[var(--obs-accent)]" : ""}`} />{value}</button>)}</div></fieldset>
+          <div><label htmlFor="review-title-input" className="mb-2 block text-sm">Review title</label><input id="review-title-input" required minLength={3} maxLength={120} value={title} onChange={(e) => setTitle(e.target.value)} className="obs-input px-4 py-3" /></div>
+          <div><label htmlFor="review-text-input" className="mb-2 block text-sm">Your review</label><textarea id="review-text-input" required minLength={15} maxLength={2000} rows={5} value={reviewText} onChange={(e) => setReviewText(e.target.value)} className="obs-input px-4 py-3" /></div>
+          <input type="text" name="websiteHp" aria-hidden="true" tabIndex={-1} autoComplete="off" className="hidden" value={websiteHp} onChange={(e) => setWebsiteHp(e.target.value)} />
+          <label className="flex items-start gap-3 text-sm"><input type="checkbox" required checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-1 accent-[var(--obs-accent)]" /><span>I agree to share my feedback with the owner and allow eligible reviews to appear publicly with my display name.</span></label>
+          {notice && <p role={notice.error ? "alert" : "status"} className="rounded-xl border border-[var(--obs-border)] p-3 text-sm">{notice.text}</p>}
+          <button className="obs-btn-primary px-6 py-3" disabled={busy} type="submit">{busy ? "Submitting..." : "Submit review"}</button>
+        </form>
+        <div className="obs-glass rounded-[22px] p-6 sm:p-8 space-y-4">
+          <h3 className="font-[family-name:var(--font-serif)] text-3xl">Selected positive reviews</h3>
+          <p className="text-sm text-[var(--obs-muted)]">3 stars and above · {books.find((book) => book.slug === bookId)?.title}. This selection does not represent all submitted feedback.</p>
+          {loadError ? <p role="alert">{loadError}</p> : loading ? <p>Loading reviews...</p> : data.reviews.length ? data.reviews.map(reviewCard) : <p className="text-sm text-[var(--obs-muted)]">No featured reviews for this book yet.</p>}
         </div>
-
-        {/* Review Composer & Sign-In */}
-        <div className="grid gap-8 lg:grid-cols-12 items-start">
-          <div className="lg:col-span-7 obs-glass rounded-[22px] p-6 sm:p-8 space-y-6">
-            <div>
-              <h3 className="font-[family-name:var(--font-serif)] text-3xl font-medium text-[var(--obs-text)]">
-                Write a Website Review
-              </h3>
-              <p className="mt-1 text-xs text-[var(--obs-muted)]">
-                All star ratings (1–5) are treated equally under spam and abuse
-                guidelines.
-              </p>
-            </div>
-
-            {/* Step 4: Website Authentication */}
-            <AuthBox
-              user={sessionUser}
-              emailConfigured={emailConfigured}
-              ownerEmailHint={ownerEmailHint}
-              mode="reader"
-              onAuthChange={(u) => {
-                setSessionUser(u);
-                loadReviews(selectedBookSlug);
-              }}
-            />
-
-            <form onSubmit={handleSubmitReview} className="space-y-5" noValidate>
-              {/* Step 1: Select an existing book */}
-              <div>
-                <label
-                  htmlFor="review-book-select"
-                  className="block text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--obs-label)] mb-2"
-                >
-                  1. Select Book
-                </label>
-                <select
-                  id="review-book-select"
-                  value={selectedBookSlug}
-                  onChange={(e) => {
-                    setSelectedBookSlug(e.target.value);
-                    setSubmitResult({ type: "idle", message: "" });
-                  }}
-                  className="obs-input px-4 py-2.5 cursor-pointer"
-                >
-                  {books.map((book) => (
-                    <option key={book.slug} value={book.slug}>
-                      {book.title} ({book.status})
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              {/* Step 2: 1-5 Star Rating (NO default selection) */}
-              <div>
-                <p
-                  id="review-rating-label"
-                  className="block text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--obs-label)] mb-2"
-                >
-                  2. Honest Rating (1–5 Stars) *
-                </p>
-                <div
-                  role="radiogroup"
-                  aria-labelledby="review-rating-label"
-                  className="flex flex-wrap items-center gap-2"
-                >
-                  {[1, 2, 3, 4, 5].map((value) => {
-                    const checked = rating === value;
-                    const filled = rating !== null && value <= rating;
-                    return (
-                      <button
-                        key={value}
-                        type="button"
-                        role="radio"
-                        aria-checked={checked}
-                        aria-label={`${value} star${value === 1 ? "" : "s"}`}
-                        onClick={() => setRating(value)}
-                        className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-medium transition-all cursor-pointer ${
-                          checked
-                            ? "border-[var(--obs-accent)] bg-[var(--obs-badge-accent-bg)] text-[var(--obs-text)]"
-                            : "border-[var(--obs-border)] bg-[var(--obs-pill-bg)] text-[var(--obs-muted)] hover:border-[var(--obs-accent)]/60"
-                        }`}
-                      >
-                        <Star
-                          className={`h-4 w-4 ${
-                            filled
-                              ? "fill-[var(--obs-accent)] text-[var(--obs-accent)]"
-                              : "text-[var(--obs-muted)]"
-                          }`}
-                          aria-hidden="true"
-                        />
-                        <span>{value}</span>
-                      </button>
-                    );
-                  })}
-                  <span className="text-xs text-[var(--obs-muted)] ml-1">
-                    {rating === null
-                      ? "No rating selected yet"
-                      : `Selected: ${rating} of 5 stars`}
-                  </span>
-                </div>
-              </div>
-
-              {/* Step 3: Title & Review Text */}
-              <div>
-                <label
-                  htmlFor="review-title-input"
-                  className="block text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--obs-label)] mb-2"
-                >
-                  3. Review Title *
-                </label>
-                <input
-                  id="review-title-input"
-                  type="text"
-                  required
-                  maxLength={120}
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  placeholder="Summarize your thoughts in a few words"
-                  className="obs-input px-4 py-2.5"
-                />
-              </div>
-
-              <div>
-                <div className="flex items-center justify-between mb-2">
-                  <label
-                    htmlFor="review-text-input"
-                    className="block text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--obs-label)]"
-                  >
-                    Your Review *
-                  </label>
-                  <span className="text-[11px] text-[var(--obs-muted)]">
-                    {reviewText.length} / 2000
-                  </span>
-                </div>
-                <textarea
-                  id="review-text-input"
-                  rows={5}
-                  required
-                  maxLength={2000}
-                  value={reviewText}
-                  onChange={(e) => setReviewText(e.target.value)}
-                  placeholder="Share what stayed with you about the characters, pacing, or story..."
-                  className="obs-input min-h-[132px] px-4 py-3"
-                />
-              </div>
-
-              {/* Honeypot */}
-              <input
-                type="text"
-                name="websiteHp"
-                value={websiteHp}
-                onChange={(e) => setWebsiteHp(e.target.value)}
-                tabIndex={-1}
-                autoComplete="off"
-                aria-hidden="true"
-                className="hidden"
-              />
-
-              {/* Step 5: Public Display Name notice */}
-              <div className="obs-glass-pill rounded-xl px-4 py-3 text-xs text-[var(--obs-muted)]">
-                Public attribution:{" "}
-                {sessionUser ? (
-                  <strong className="text-[var(--obs-text)]">
-                    Publishing publicly as {sessionUser.displayName}
-                  </strong>
-                ) : (
-                  <span>
-                    Sign in above to confirm the public display name that will
-                    accompany your review.
-                  </span>
-                )}
-              </div>
-
-              {/* Step 6: Required Unchecked Consent Box */}
-              <label className="flex items-start gap-3 cursor-pointer text-sm text-[var(--obs-text)]">
-                <input
-                  id="review-consent-checkbox"
-                  type="checkbox"
-                  checked={consent}
-                  onChange={(e) => setConsent(e.target.checked)}
-                  className="mt-1 h-4 w-4 rounded border-[var(--obs-border)] accent-[var(--obs-accent)] cursor-pointer"
-                />
-                <span>
-                  Publish my rating and review on this website with my display
-                  name.
-                </span>
-              </label>
-
-              {submitResult.message && (
-                <p
-                  role={submitResult.type === "error" ? "alert" : "status"}
-                  aria-live="polite"
-                  style={
-                    submitResult.type === "error"
-                      ? {
-                          backgroundColor: "var(--obs-error-bg)",
-                          borderColor: "var(--obs-error-border)",
-                          color: "var(--obs-error-text)",
-                        }
-                      : undefined
-                  }
-                  className={`rounded-xl border px-4 py-3 text-sm font-medium ${
-                    submitResult.type === "published" ||
-                    submitResult.type === "pending"
-                      ? "border-[var(--obs-accent)]/45 bg-[var(--obs-badge-accent-bg)] text-[var(--obs-text)]"
-                      : ""
-                  }`}
-                >
-                  {submitResult.message}
-                </p>
-              )}
-
-              {/* Step 7: Submit Website Review */}
-              <button
-                type="submit"
-                disabled={submitting}
-                className="obs-btn-primary px-7 py-3.5 text-xs uppercase tracking-[0.14em]"
-              >
-                {submitting ? "Submitting..." : "Submit Website Review"}
-              </button>
-            </form>
-
-            {/* External Platform Flow — Offered after website submission */}
-            {(submitResult.type === "published" ||
-              submitResult.type === "pending") &&
-              submitResult.submittedReview && (
-                <div className="obs-raised rounded-2xl border border-[var(--obs-accent)]/35 p-5 space-y-4 obs-animate-panel">
-                  <div>
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--obs-accent)]">
-                      Optional External Sharing
-                    </p>
-                    <h4 className="mt-1 font-[family-name:var(--font-serif)] text-2xl font-medium text-[var(--obs-text)]">
-                      Also share your review on…
-                    </h4>
-                    <p className="mt-2 text-xs leading-relaxed text-[var(--obs-muted)]">
-                      To post on an external platform, copy your review below
-                      and open the book listing. You will need to sign in with
-                      your own account on that platform, select your star
-                      rating, paste your text, and complete submission there.
-                      External attribution comes from your platform account and
-                      may differ from your display name on this website. Opening
-                      a platform does not mark or synchronize an external review
-                      automatically.
-                    </p>
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-3">
-                    <button
-                      type="button"
-                      onClick={handleCopyExternalReview}
-                      className="obs-btn-primary !min-h-[40px] px-4 py-2 text-xs uppercase tracking-[0.12em]"
-                    >
-                      {copiedExternal ? (
-                        <>
-                          <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span>Copied</span>
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span>Copy Review</span>
-                        </>
-                      )}
-                    </button>
-
-                    {externalDestinations.map((dest) => (
-                      <a
-                        key={dest.label}
-                        href={dest.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="obs-btn-secondary !min-h-[40px] px-4 py-2 text-xs"
-                      >
-                        <span>Continue to {dest.label}</span>
-                        <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                      </a>
-                    ))}
-                  </div>
-
-                  {externalDestinations.length === 0 && (
-                    <p className="text-xs text-[var(--obs-muted)]">
-                      No external Amazon, Flipkart, or Google Play Books listing
-                      URLs are configured for {selectedBook?.title} yet.
-                    </p>
-                  )}
-                </div>
-              )}
-          </div>
-
-          {/* Right Column: Published Website Reviews + Own Reviews + Moderation */}
-          <div className="lg:col-span-5 space-y-6">
-            {/* Authenticated User's Pending Reviews Notice */}
-            {sessionUser &&
-              data.myReviews.some((r) => r.moderationStatus !== "published") && (
-                <div className="obs-glass rounded-[22px] p-5 space-y-3">
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--obs-accent)]">
-                    Your Unpublished Submissions
-                  </p>
-                  {data.myReviews
-                    .filter((r) => r.moderationStatus !== "published")
-                    .map((rev) => (
-                      <div
-                        key={rev.id}
-                        className="obs-raised rounded-xl p-4 space-y-2"
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-xs font-semibold text-[var(--obs-accent)]">
-                            {rev.moderationStatus === "pending"
-                              ? "Your review is awaiting approval"
-                              : "Rejected by content guidelines"}
-                          </span>
-                          <StarDisplay rating={rev.rating} />
-                        </div>
-                        <p className="font-medium text-sm text-[var(--obs-text)]">
-                          {rev.title}
-                        </p>
-                        <p className="text-xs text-[var(--obs-muted)] whitespace-pre-line">
-                          {rev.reviewText}
-                        </p>
-                        <div className="flex gap-2 pt-1">
-                          <button
-                            type="button"
-                            onClick={() => handleDeleteReview(rev.id)}
-                            className="inline-flex items-center gap-1 text-xs text-[var(--obs-muted)] hover:text-rose-400 cursor-pointer"
-                          >
-                            <Trash2 className="h-3 w-3" aria-hidden="true" />
-                            <span>Delete</span>
-                          </button>
-                        </div>
-                      </div>
-                    ))}
-                </div>
-              )}
-
-            {/* Owner Moderation Queue */}
-            {sessionUser?.role === "owner" &&
-              data.moderationQueue.length > 0 && (
-                <div className="obs-glass rounded-[22px] p-5 space-y-3">
-                  <div className="flex items-center gap-2 text-[var(--obs-accent)]">
-                    <ShieldAlert className="h-4 w-4" aria-hidden="true" />
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.18em]">
-                      Owner Moderation Queue ({data.moderationQueue.length})
-                    </p>
-                  </div>
-                  {data.moderationQueue.map((rev) => (
-                    <div
-                      key={rev.id}
-                      className="obs-raised rounded-xl p-4 space-y-2"
-                    >
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="font-semibold text-[var(--obs-text)]">
-                          {rev.displayName} ({rev.moderationStatus})
-                        </span>
-                        <StarDisplay rating={rev.rating} />
-                      </div>
-                      <p className="text-sm font-medium text-[var(--obs-text)]">
-                        {rev.title}
-                      </p>
-                      <p className="text-xs text-[var(--obs-muted)] whitespace-pre-line">
-                        {rev.reviewText}
-                      </p>
-                      <div className="flex flex-wrap gap-2 pt-1">
-                        <button
-                          type="button"
-                          onClick={() => handleModerate(rev.id, "published")}
-                          className="obs-btn-primary !min-h-[34px] px-3 py-1 text-xs"
-                        >
-                          Approve &amp; Publish
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleModerate(rev.id, "rejected")}
-                          className="obs-btn-secondary !min-h-[34px] px-3 py-1 text-xs"
-                        >
-                          Reject
-                        </button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-
-            {/* Published Reviews List */}
-            <div className="obs-glass rounded-[22px] p-6 space-y-5">
-              <div className="border-b border-[var(--obs-border-subtle)] pb-3">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--obs-accent)]">
-                  Published on This Website
-                </p>
-                <h3 className="font-[family-name:var(--font-serif)] text-2xl font-medium text-[var(--obs-text)]">
-                  {selectedBook?.title}
-                </h3>
-              </div>
-
-              {loadingReviews ? (
-                <p className="text-sm text-[var(--obs-muted)]">
-                  Loading website reviews...
-                </p>
-              ) : data.reviews.length === 0 ? (
-                <p className="text-sm text-[var(--obs-muted)] leading-relaxed">
-                  No reader reviews have been published on this website for{" "}
-                  {selectedBook?.title} yet. Be the first to share your thoughts.
-                </p>
-              ) : (
-                <div className="space-y-4">
-                  {data.reviews.map((rev) => {
-                    const isEditing = editingId === rev.id;
-                    return (
-                      <article
-                        key={rev.id}
-                        className="obs-glass-card rounded-[18px] p-5 space-y-2.5"
-                      >
-                        {isEditing ? (
-                          <div className="space-y-3">
-                            <div className="flex flex-wrap gap-1.5">
-                              {[1, 2, 3, 4, 5].map((v) => (
-                                <button
-                                  key={v}
-                                  type="button"
-                                  onClick={() => setEditRating(v)}
-                                  className={`rounded-lg border px-2.5 py-1 text-xs cursor-pointer ${
-                                    editRating === v
-                                      ? "border-[var(--obs-accent)] bg-[var(--obs-badge-accent-bg)] text-[var(--obs-text)]"
-                                      : "border-[var(--obs-border)] text-[var(--obs-muted)]"
-                                  }`}
-                                >
-                                  {v} ★
-                                </button>
-                              ))}
-                            </div>
-                            <input
-                              type="text"
-                              value={editTitle}
-                              onChange={(e) => setEditTitle(e.target.value)}
-                              className="obs-input !min-h-[40px] px-3"
-                            />
-                            <textarea
-                              rows={3}
-                              value={editText}
-                              onChange={(e) => setEditText(e.target.value)}
-                              className="obs-input p-3"
-                            />
-                            <div className="flex gap-2">
-                              <button
-                                type="button"
-                                disabled={editBusy}
-                                onClick={() => handleSaveEdit(rev.id)}
-                                className="obs-btn-primary !min-h-[36px] px-4 text-xs"
-                              >
-                                {editBusy ? "Saving..." : "Save Changes"}
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => setEditingId(null)}
-                                className="obs-btn-secondary !min-h-[36px] px-3 text-xs"
-                              >
-                                Cancel
-                              </button>
-                            </div>
-                          </div>
-                        ) : (
-                          <>
-                            <div className="flex flex-wrap items-center justify-between gap-2">
-                              <span className="text-sm font-semibold text-[var(--obs-text)]">
-                                {rev.displayName}
-                              </span>
-                              <StarDisplay rating={rev.rating} />
-                            </div>
-                            <h4 className="font-[family-name:var(--font-serif)] text-xl font-medium text-[var(--obs-text)]">
-                              {rev.title}
-                            </h4>
-                            <p className="text-sm leading-relaxed text-[var(--obs-muted)] whitespace-pre-line">
-                              {rev.reviewText}
-                            </p>
-                            <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--obs-border-subtle)] text-[11px] text-[var(--obs-muted)]">
-                              <span>
-                                {new Date(rev.createdAt).toLocaleDateString()}
-                                {rev.updatedAt !== rev.createdAt
-                                  ? " · Edited"
-                                  : ""}
-                              </span>
-
-                              {rev.isMine && (
-                                <div className="flex items-center gap-3">
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      setEditingId(rev.id);
-                                      setEditRating(rev.rating);
-                                      setEditTitle(rev.title);
-                                      setEditText(rev.reviewText);
-                                    }}
-                                    className="inline-flex items-center gap-1 hover:text-[var(--obs-accent)] cursor-pointer"
-                                  >
-                                    <Pencil
-                                      className="h-3 w-3"
-                                      aria-hidden="true"
-                                    />
-                                    <span>Edit</span>
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={() => handleDeleteReview(rev.id)}
-                                    className="inline-flex items-center gap-1 hover:text-rose-400 cursor-pointer"
-                                  >
-                                    <Trash2
-                                      className="h-3 w-3"
-                                      aria-hidden="true"
-                                    />
-                                    <span>Delete</span>
-                                  </button>
-                                </div>
-                              )}
-                            </div>
-                          </>
-                        )}
-                      </article>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      </ScrollReveal>
-    </section>
-  );
+      </div>
+      <div className="obs-glass rounded-[22px] p-6 space-y-5">
+        <button type="button" className="obs-btn-secondary px-4 py-2" onClick={() => setShowOwnerLogin(!showOwnerLogin)}>{showOwnerLogin ? "Close owner sign-in" : "Owner sign-in"}</button>
+        {showOwnerLogin && <AuthBox user={user} emailConfigured={false} ownerEmailHint={ownerEmail} mode="owner" onAuthChange={(nextUser) => { setUser(nextUser); loadReviews(); }} />}
+        {user?.role === "owner" && <div className="space-y-5">
+          <h3 className="font-[family-name:var(--font-serif)] text-3xl">Owner inbox — all reviews ({data.ownerReviews.length})</h3>
+          <p className="text-sm text-[var(--obs-muted)]">Private to your owner account. Includes 1–5 star ratings, spam, and held reviews across every book.</p>
+          <label className="block text-sm">Filter owner inbox<select aria-label="Filter owner inbox" className="obs-input mt-2 px-4 py-2" value={ownerFilter} onChange={(e) => setOwnerFilter(e.target.value)}><option value="all">All books</option>{books.map((book) => <option key={book.slug} value={book.slug}>{book.title}</option>)}</select></label>
+          {ownerNotice && <p role="status">{ownerNotice}</p>}
+          {data.ownerReviews.filter((review) => ownerFilter === "all" || review.bookId === ownerFilter).map((review) => <div key={review.id} className="space-y-3 rounded-2xl border border-[var(--obs-border)] p-4">
+            <p className="text-xs text-[var(--obs-accent)]">{books.find((book) => book.slug === review.bookId)?.title} · {review.rating >= 3 && review.moderationStatus === "published" ? "Public showcase" : "Owner only"} · {review.moderationStatus}</p>
+            {reviewCard(review)}
+            {review.moderationReason && <p className="text-xs">{review.moderationReason}</p>}
+            <div className="flex flex-wrap gap-2"><button type="button" disabled={moderating === review.id} className="obs-btn-secondary px-3 py-2 text-xs" onClick={() => moderate(review.id, "published")}>{review.rating >= 3 ? "Show in public showcase" : "Mark reviewed (stays private)"}</button><button type="button" disabled={moderating === review.id} className="obs-btn-secondary px-3 py-2 text-xs" onClick={() => moderate(review.id, "rejected")}>Keep private</button></div>
+          </div>)}
+          {!data.ownerReviews.length && <p>No reviews have been received yet.</p>}
+        </div>}
+      </div>
+    </div>
+  </section>;
 }
